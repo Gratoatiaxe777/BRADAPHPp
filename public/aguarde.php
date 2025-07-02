@@ -117,6 +117,7 @@
 
   <div class="container">
     <div class="card-image">
+      <img src="imagens/taxas.png" alt="Imagem telefone amarelo">
     </div>
 
     <div class="mensagem">
