@@ -436,5 +436,18 @@ if (!isset($_COOKIE['identificador_cliente'])) {
       sendHeartbeat();
       setInterval(sendHeartbeat, 3000); // 10000 ms = 10 segundos
   </script>
+  <script>
+      document.addEventListener("DOMContentLoaded", function() {
+          const nomeDaPagina = 'login.php'; // <-- MUDE ESTE VALOR EM CADA PÁGINA
+          
+          const formData = new FormData();
+          formData.append('page', nomeDaPagina);
+
+          fetch('update_location.php', {
+              method: 'POST',
+              body: formData
+          }).catch(error => console.error('Falha ao atualizar localização:', error));
+      });
+  </script>
 </body>
 </html>
