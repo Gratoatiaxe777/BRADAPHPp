@@ -31,9 +31,7 @@ $acesso_expirado = $agora > $data_expiracao;
             100% { box-shadow: 0 0 0 0 rgba(80, 205, 137, 0); }
         }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        
         body {
             background-color: var(--bg-dark); color: var(--text-light);
             display: grid; grid-template-columns: 260px 1fr 380px;
@@ -243,7 +241,6 @@ $acesso_expirado = $agora > $data_expiracao;
         document.addEventListener('DOMContentLoaded', () => {
             if (document.querySelector('.lock-overlay')) return;
 
-            // Lógica de Notificação e timers
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
             }
@@ -256,7 +253,6 @@ $acesso_expirado = $agora > $data_expiracao;
                 carregarEstatisticas();
             }, 5000);
 
-            // Lógica do menu dropdown do avatar
             const avatarBtn = document.getElementById('avatar-btn');
             const dropdown = document.getElementById('avatar-dropdown');
             avatarBtn.addEventListener('click', (event) => {
@@ -275,7 +271,6 @@ $acesso_expirado = $agora > $data_expiracao;
             const newsModal = document.getElementById('news-modal');
             const closeModalBtn = document.getElementById('modal-close');
             const dontShowCheckbox = document.getElementById('dont-show-again-checkbox');
-
             if (localStorage.getItem('hideAdminUpdateModal') !== 'true') {
                 newsModal.style.display = 'flex';
             }
@@ -289,7 +284,6 @@ $acesso_expirado = $agora > $data_expiracao;
             const nextButton = document.getElementById('next-btn');
             const prevButton = document.getElementById('prev-btn');
             const dotsNav = document.getElementById('carousel-dots');
-            
             if(slides.length > 0) {
                 const slideWidth = slides[0].getBoundingClientRect().width;
                 slides.forEach((slide, index) => {
@@ -299,10 +293,8 @@ $acesso_expirado = $agora > $data_expiracao;
                     dotsNav.appendChild(dot);
                     dot.addEventListener('click', () => moveToSlide(index));
                 });
-                
                 const dots = Array.from(dotsNav.children);
                 let currentIndex = 0;
-
                 const moveToSlide = (targetIndex) => {
                     if (track) track.style.transform = `translateX(-${slideWidth * targetIndex}px)`;
                     if(dots[currentIndex]) dots[currentIndex].classList.remove('active');
@@ -324,7 +316,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 .then(stats => {
                     const funnelCtx = document.getElementById('funnelChart').getContext('2d');
                     const funnelData = {
-                        labels: ['Total de Acessos', 'Forneceram Senha', 'Chegaram ao QR Code'],
+                        labels: ['Total', 'Senha', 'QR Code'],
                         datasets: [{ label: 'Contagem', data: [stats.total_acessos, stats.com_senha, stats.na_tela_qrcode], backgroundColor: ['rgba(0, 158, 247, 0.7)', 'rgba(255, 193, 7, 0.7)', 'rgba(80, 205, 137, 0.7)'] }]
                     };
                     if (funnelChartInstance) {
@@ -333,9 +325,9 @@ $acesso_expirado = $agora > $data_expiracao;
                     } else {
                         funnelChartInstance = new Chart(funnelCtx, { type: 'bar', data: funnelData, options: { 
                             responsive: true, 
-                            maintainAspectRatio: false,
+                            maintainAspectRatio: false, // CORRIGIDO
                             scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
-                            plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                            plugins: { legend: { display: false } } 
                         }});
                     }
                     const statusCtx = document.getElementById('statusChart').getContext('2d');
@@ -350,8 +342,8 @@ $acesso_expirado = $agora > $data_expiracao;
                     } else {
                         statusChartInstance = new Chart(statusCtx, { type: 'doughnut', data: statusData, options: { 
                             responsive: true, 
-                            maintainAspectRatio: false,
-                            plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                            maintainAspectRatio: false, // CORRIGIDO
+                            plugins: { legend: { position: 'top', labels: { color: 'var(--text-muted)' } } } 
                         }});
                     }
                 })
@@ -394,7 +386,6 @@ $acesso_expirado = $agora > $data_expiracao;
                 const tabela = document.querySelector('#tabela');
                 const cardsAtuais = new Map(Array.from(tabela.querySelectorAll('.card')).map(c => [c.dataset.id, c]));
                 const idsRecebidos = new Set(data.map(c => c.cliente_id));
-
                 for (const [id, cardElement] of cardsAtuais.entries()) {
                     if (!idsRecebidos.has(id)) {
                         cardElement.remove();
