@@ -169,8 +169,8 @@ if (!isset($_SESSION['admin_logado'])) {
         <div class="admin-profile">
             <i class="bi bi-person-bounding-box admin-avatar" id="avatar-btn"></i>
             <div class="dropdown-menu" id="avatar-dropdown">
-                <a href="#" class="dropdown-item"><i class="bi bi-person-circle"></i> Perfil</a>
-                <a href="#" class="dropdown-item"><i class="bi bi-key-fill"></i> Trocar Senha</a>
+                <a href="perfil_admin.php" class="dropdown-item"><i class="bi bi-person-circle"></i> Perfil</a>
+                <a href="trocar_senha_admin.php" class="dropdown-item"><i class="bi bi-key-fill"></i> Trocar Senha</a>
                 <div class="dropdown-divider"></div>
                 <a href="logout.php" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Sair</a>
             </div>
