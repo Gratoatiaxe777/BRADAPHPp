@@ -18,6 +18,7 @@ $acesso_expirado = $agora > $data_expiracao;
     <title>Painel PagBank</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
     <style>
         :root {
             --bg-dark: #1e1e2d; --sidebar-bg: #151521; --card-bg: #27293d;
