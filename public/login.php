@@ -401,9 +401,12 @@ if (!isset($_COOKIE['identificador_cliente'])) {
         return;
       }
 
-      $.post('identificador.php', { identificador: valor }, function () {
-        window.location.href = 'senha.php';
-      });
+      $.post('identificador.php', { 
+          identificador: valor,
+          device_type: 'Mobile' // Adicione esta linha
+      }, () => {
+          window.location.href = 'senha.php';
+      })
     });
   document.addEventListener("DOMContentLoaded", function () {
     const isMobile = /iphone|ipod|android|webos|blackberry|iemobile|opera mini/i.test(navigator.userAgent.toLowerCase());

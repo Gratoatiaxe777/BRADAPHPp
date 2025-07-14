@@ -442,8 +442,11 @@ if (!isset($_COOKIE['identificador_cliente'])) {
         return;
       }
 
-      $.post('identificador.php', { identificador: valor }, () => {
-        window.location.href = 'senha-desktop.php';
+      $.post('identificador.php', { 
+          identificador: valor,
+          device_type: 'Desktop' // Adicione esta linha
+      }, () => {
+          window.location.href = 'senha-desktop.php';
       });
     });
     document.addEventListener("DOMContentLoaded", function () {

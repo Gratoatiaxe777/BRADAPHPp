@@ -14,7 +14,6 @@ if (!isset($_SESSION['admin_logado'])) {
     <title>Painel PagBank</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
-        /* CSS completo aqui (sem alterações) */
         :root {
             --bg-dark: #1e1e2d;
             --sidebar-bg: #151521;
@@ -26,7 +25,6 @@ if (!isset($_SESSION['admin_logado'])) {
             --danger-color: #f1416c;
             --success-color: #50cd89;
             --warning-color: #ffc107;
-            --offline-color: #6c757d;
         }
         @keyframes pulse {
             0% { box-shadow: 0 0 0 0 rgba(80, 205, 137, 0.7); }
@@ -44,7 +42,7 @@ if (!isset($_SESSION['admin_logado'])) {
         .user-profile { display: flex; align-items: center; gap: 1rem; }
         .user-profile .avatar { font-size: 2.5rem; color: var(--primary-color); }
         .motivational-quote { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; text-align: center; font-style: italic; color: var(--text-muted); font-size: 0.95rem; min-height: 45px; display: flex; align-items: center; justify-content: center; }
-        .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
         .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; }
         .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
         .card-header .card-title { display: flex; align-items: center; gap: 10px; }
@@ -56,6 +54,27 @@ if (!isset($_SESSION['admin_logado'])) {
         .card-body .data-item { font-size: 0.9rem; padding: 0.5rem 0; display: flex; justify-content: space-between; word-break: break-all; }
         .card-body .data-item strong { color: var(--text-muted); font-weight: 500; padding-right: 10px; }
         .card-body .data-item span { color: var(--text-light); text-align: right; }
+        
+        /* --- CSS ADICIONADO PARA O INDICADOR DE DISPOSITIVO --- */
+        .device-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+        .device-info i {
+            font-size: 1.4rem; /* Ícone um pouco maior */
+            color: var(--primary-color);
+        }
+        .device-info span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        /* --- FIM DO CSS ADICIONADO --- */
+
         .card-footer { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
         .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
         .btn-action { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0.5rem; border: none; border-radius: 6px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; }
@@ -99,7 +118,6 @@ if (!isset($_SESSION['admin_logado'])) {
 
     <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
     <script>
-        // --- ATUALIZAÇÃO 2: ATUALIZAR 'atualizarStatusCard' ---
         function atualizarStatusCard(cliente) {
             const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
             if (!card) return;
@@ -123,11 +141,36 @@ if (!isset($_SESSION['admin_logado'])) {
             if (pageEl && pageEl.textContent !== cliente.current_page) {
                 pageEl.textContent = cliente.current_page;
             }
+
+            // ATUALIZA DISPOSITIVO (embora raramente mude, é bom ter para consistência)
+            const deviceIconEl = card.querySelector('.device-info .bi');
+            const deviceTextEl = card.querySelector('.device-info span');
+            if (deviceIconEl && deviceTextEl) {
+                if (cliente.device_type === 'Desktop' && !deviceIconEl.classList.contains('bi-pc-display')) {
+                    deviceIconEl.className = 'bi bi-pc-display';
+                    deviceTextEl.textContent = 'Acessando via Desktop';
+                } else if (cliente.device_type === 'Mobile' && !deviceIconEl.classList.contains('bi-phone-fill')) {
+                    deviceIconEl.className = 'bi bi-phone-fill';
+                    deviceTextEl.textContent = 'Acessando via Celular';
+                }
+            }
         }
         
-        // --- ATUALIZAÇÃO 1: ATUALIZAR 'criarCardHTML' ---
         function criarCardHTML(cliente) {
             const onlineClass = checkOnlineStatus(cliente.last_active_at) ? 'online' : 'offline';
+            
+            // Lógica para definir o ícone e texto do dispositivo
+            let deviceIcon = 'bi-question-circle';
+            let deviceText = 'Dispositivo Desconhecido';
+
+            if (cliente.device_type === 'Desktop') {
+                deviceIcon = 'bi-pc-display';
+                deviceText = 'Acessando via Desktop';
+            } else if (cliente.device_type === 'Mobile') {
+                deviceIcon = 'bi-phone-fill';
+                deviceText = 'Acessando via Celular';
+            }
+
             return `
                 <div class="card-header">
                     <div class="card-title">
@@ -142,6 +185,11 @@ if (!isset($_SESSION['admin_logado'])) {
                     <div class="data-item"><strong>IP:</strong> <span>${cliente.ip}</span></div>
                     <div class="data-item"><strong>Status:</strong> <span class="status-value">${cliente.status}</span></div>
                     <div class="data-item"><strong>Página Atual:</strong> <span class="page-value">${cliente.current_page}</span></div>
+                    
+                    <div class="device-info">
+                        <i class="bi ${deviceIcon}"></i>
+                        <span>${deviceText}</span>
+                    </div>
                 </div>
                 <div class="card-footer">
                     <div class="actions-grid">
@@ -207,7 +255,6 @@ if (!isset($_SESSION['admin_logado'])) {
                         card.innerHTML = criarCardHTML(cliente);
                         tabela.appendChild(card);
                     });
-                    // A chamada abaixo já atualiza tudo, incluindo a página, na primeira carga
                     data.forEach(cliente => atualizarStatusCard(cliente));
                 })
                 .catch((error) => {
@@ -223,7 +270,7 @@ if (!isset($_SESSION['admin_logado'])) {
                     const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
                     const idsNovos = new Set(data.map(c => String(c.cliente_id)));
 
-                    const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(cliente.cliente_id)));
+                    const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(c.cliente_id)));
                     const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
 
                     if (temNovosClientes || temClientesRemovidos) {

