@@ -1,8 +1,8 @@
 <?php
 session_start();
 
-$usuario = 'Sabia';
-$senha   = '22326001'; // Você pode trocar por uma hash no futuro
+$usuario = 'admin';
+$senha   = '123456'; // Você pode trocar por uma hash no futuro
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $user = $_POST['usuario'] ?? '';
