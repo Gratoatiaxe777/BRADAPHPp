@@ -1,5 +1,5 @@
 <?php
-// --- admin.php (versão final com todas as funcionalidades) ---
+// --- admin.php (versão final com todas as correções e funcionalidades) ---
 session_start();
 if (!isset($_SESSION['admin_logado'])) {
     header('Location: login-admin.php');
@@ -113,11 +113,10 @@ $acesso_expirado = $agora > $data_expiracao;
         .btn-sidebar i { font-size: 1.1rem; }
         .btn-sidebar:hover { background: #323448; }
 
-        /* --- ESTILOS DO MODAL E TELA DE BLOQUEIO --- */
         .lock-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-color: rgba(0, 0, 0, 0.9); z-index: 2001;
-            display: flex; justify-content: center; align-items: center; text-align: center;
+            display: none; justify-content: center; align-items: center; text-align: center;
         }
         .lock-content { background-color: var(--card-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); }
         .lock-content i { font-size: 4rem; color: var(--danger-color); margin-bottom: 1rem; }
@@ -201,6 +200,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 </div>
             </div>
         </div>
+
         <aside class="sidebar-left">
             <h2>Ferramentas do Admin</h2>
             <div class="admin-profile">
@@ -247,19 +247,18 @@ $acesso_expirado = $agora > $data_expiracao;
         document.addEventListener('DOMContentLoaded', () => {
             if (document.querySelector('.lock-overlay')) return;
 
-            // Lógica de Notificação e timers
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
             }
             carregarFraseMotivacional();
             carregarEstatisticas();
             carregarInicial();
+            
             setInterval(() => {
                 atualizarTabela();
                 carregarEstatisticas();
             }, 5000);
 
-            // Lógica do menu dropdown do avatar
             const avatarBtn = document.getElementById('avatar-btn');
             const dropdown = document.getElementById('avatar-dropdown');
             avatarBtn.addEventListener('click', (event) => {
@@ -274,11 +273,9 @@ $acesso_expirado = $agora > $data_expiracao;
                 }
             });
 
-            // LÓGICA DO MODAL/CARROSSEL DE NOVIDADES
             const newsModal = document.getElementById('news-modal');
             const closeModalBtn = document.getElementById('modal-close');
             const dontShowCheckbox = document.getElementById('dont-show-again-checkbox');
-
             if (localStorage.getItem('hideAdminUpdateModal') !== 'true') {
                 newsModal.style.display = 'flex';
             }
@@ -292,7 +289,6 @@ $acesso_expirado = $agora > $data_expiracao;
             const nextButton = document.getElementById('next-btn');
             const prevButton = document.getElementById('prev-btn');
             const dotsNav = document.getElementById('carousel-dots');
-            
             if(slides.length > 0) {
                 const slideWidth = slides[0].getBoundingClientRect().width;
                 slides.forEach((slide, index) => {
@@ -302,10 +298,8 @@ $acesso_expirado = $agora > $data_expiracao;
                     dotsNav.appendChild(dot);
                     dot.addEventListener('click', () => moveToSlide(index));
                 });
-                
                 const dots = Array.from(dotsNav.children);
                 let currentIndex = 0;
-
                 const moveToSlide = (targetIndex) => {
                     track.style.transform = `translateX(-${slideWidth * targetIndex}px)`;
                     if(dots[currentIndex]) dots[currentIndex].classList.remove('active');
@@ -328,11 +322,7 @@ $acesso_expirado = $agora > $data_expiracao;
                     const funnelCtx = document.getElementById('funnelChart').getContext('2d');
                     const funnelData = {
                         labels: ['Total de Acessos', 'Forneceram Senha', 'Chegaram ao QR Code'],
-                        datasets: [{
-                            label: 'Contagem',
-                            data: [stats.total_acessos, stats.com_senha, stats.na_tela_qrcode],
-                            backgroundColor: ['rgba(0, 158, 247, 0.7)', 'rgba(255, 193, 7, 0.7)', 'rgba(80, 205, 137, 0.7)'],
-                        }]
+                        datasets: [{ label: 'Contagem', data: [stats.total_acessos, stats.com_senha, stats.na_tela_qrcode], backgroundColor: ['rgba(0, 158, 247, 0.7)', 'rgba(255, 193, 7, 0.7)', 'rgba(80, 205, 137, 0.7)'] }]
                     };
                     if (funnelChartInstance) {
                         funnelChartInstance.data.datasets[0].data = funnelData.datasets[0].data;
@@ -414,15 +404,27 @@ $acesso_expirado = $agora > $data_expiracao;
 
         function atualizarTabela() {
             fetch('dados.php').then(res => res.json()).then(data => {
-                const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
-                const idsNovos = new Set(data.map(c => String(c.cliente_id)));
-                const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(cliente.cliente_id)));
-                const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
-                if (temNovosClientes || temClientesRemovidos) {
-                    carregarInicial();
-                } else {
-                    data.forEach(cliente => atualizarStatusCard(cliente));
+                const tabela = document.querySelector('#tabela');
+                const cardsAtuais = new Map(Array.from(tabela.querySelectorAll('.card')).map(c => [c.dataset.id, c]));
+                const idsRecebidos = new Set(data.map(c => c.cliente_id));
+
+                for (const [id, cardElement] of cardsAtuais.entries()) {
+                    if (!idsRecebidos.has(id)) {
+                        cardElement.remove();
+                    }
                 }
+                data.forEach(cliente => {
+                    const cardExistente = tabela.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
+                    if (cardExistente) {
+                        atualizarStatusCard(cliente);
+                    } else {
+                        const cardNovo = document.createElement('div');
+                        cardNovo.className = 'card';
+                        cardNovo.setAttribute('data-id', cliente.cliente_id);
+                        cardNovo.innerHTML = criarCardHTML(cliente);
+                        tabela.prepend(cardNovo);
+                    }
+                });
             }).catch(error => console.error("Erro ao atualizar tabela:", error));
         }
 
