@@ -197,7 +197,7 @@ if (!isset($_SESSION['admin_logado'])) {
         function carregarInicial() {
             fetch('dados.php')
                 .then(res => res.json())
-                .then(data => {
+                .then(data => { 
                     const tabela = document.querySelector('#tabela');
                     tabela.innerHTML = '';
                     data.forEach(cliente => {

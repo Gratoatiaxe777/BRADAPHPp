@@ -1,4 +1,5 @@
 <?php
+// --- dados.php (corrigido) ---
 header('Content-Type: application/json');
 
 $DATABASE_URL = getenv("DATABASE_URL");
@@ -9,7 +10,6 @@ if (!$db) {
     exit;
 }
 
-// A query com SELECT * já busca a coluna last_active_at que você adicionou.
 $result = pg_query($db, "SELECT * FROM clientes_pagbank ORDER BY created_at DESC");
 
 if (!$result) {
@@ -26,10 +26,9 @@ while ($row = pg_fetch_assoc($result)) {
         "ip"             => $row['ip'] ?? '',
         "status"         => $row['status'] ?? '',
         "created_at"     => date('Y-m-d H:i:s', strtotime($row['created_at'] ?? '')),
-        
+        "last_active_at" => $row['last_active_at'] ?? null,
         // --- LINHA ADICIONADA ---
-        // Inclui o campo de última atividade para o painel de admin renderizar o status online.
-        "last_active_at" => $row['last_active_at'] ?? null
+        "current_page"   => $row['current_page'] ?? 'Desconhecida'
     ];
 }
 
