@@ -30,7 +30,10 @@ $acesso_expirado = $agora > $data_expiracao;
             70% { box-shadow: 0 0 0 10px rgba(80, 205, 137, 0); }
             100% { box-shadow: 0 0 0 0 rgba(80, 205, 137, 0); }
         }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
         body {
             background-color: var(--bg-dark); color: var(--text-light);
             display: grid; grid-template-columns: 260px 1fr 380px;
@@ -111,18 +114,52 @@ $acesso_expirado = $agora > $data_expiracao;
 
         .lock-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.9); z-index: 1000;
-            display: flex; justify-content: center; align-items: center; text-align: center;
+            background-color: rgba(0, 0, 0, 0.9); z-index: 2001;
+            display: none; justify-content: center; align-items: center; text-align: center;
         }
         .lock-content { background-color: var(--card-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); }
         .lock-content i { font-size: 4rem; color: var(--danger-color); margin-bottom: 1rem; }
         .lock-content h2 { font-size: 1.8rem; color: var(--text-light); margin-bottom: 1rem; }
         .lock-content p { color: var(--text-muted); max-width: 400px; }
+
+        /* --- ESTILOS DO MODAL DE NOVIDADES --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px);
+            z-index: 2000; display: none; justify-content: center; align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-content {
+            background: var(--card-bg); border-radius: 15px;
+            width: 90%; max-width: 600px; padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .modal-close-btn {
+            position: absolute; top: 15px; right: 20px;
+            font-size: 2rem; color: var(--text-muted);
+            cursor: pointer; transition: color 0.2s;
+        }
+        .modal-close-btn:hover { color: var(--text-light); }
+        .modal-content h2 { text-align: center; color: var(--primary-color); margin-bottom: 1rem; }
+        .carousel { position: relative; overflow: hidden; border-radius: 10px; }
+        .carousel-track { display: flex; transition: transform 0.4s ease-in-out; }
+        .carousel-slide { min-width: 100%; padding: 1.5rem; text-align: center; }
+        .carousel-slide i { font-size: 3rem; color: var(--warning-color); margin-bottom: 1rem; }
+        .carousel-slide h3 { margin-bottom: 0.5rem; color: var(--text-light); }
+        .carousel-slide p { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; }
+        .carousel-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+        .carousel-btn { background: transparent; border: none; font-size: 2rem; color: var(--text-muted); cursor: pointer; }
+        .carousel-dots { display: flex; gap: 8px; }
+        .carousel-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-color); cursor: pointer; }
+        .carousel-dot.active { background: var(--primary-color); }
+        .modal-footer { margin-top: 2rem; text-align: center; }
+        .dont-show-again { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; color: var(--text-muted); cursor: pointer; }
     </style>
 </head>
 <body>
     <?php if ($acesso_expirado): ?>
-        <div class="lock-overlay">
+        <div class="lock-overlay" style="display: flex;">
             <div class="lock-content">
                 <i class="bi bi-lock-fill"></i>
                 <h2>Acesso Expirado</h2>
@@ -132,6 +169,34 @@ $acesso_expirado = $agora > $data_expiracao;
     <?php endif; ?>
 
     <?php if (!$acesso_expirado): ?>
+        <div class="modal-overlay" id="news-modal">
+            <div class="modal-content">
+                <span class="modal-close-btn" id="modal-close">&times;</span>
+                <h2>Bem-vindo(a) ao Painel Admin 2.0!</h2>
+                <div class="carousel">
+                    <div class="carousel-track" id="carousel-track">
+                        <div class="carousel-slide"> <i class="bi bi-stars"></i> <h3>Painel Remasterizado</h3> <p>Apresentamos uma interface totalmente nova, mais rápida, limpa e intuitiva para otimizar seu trabalho.</p> </div>
+                        <div class="carousel-slide"> <i class="bi bi-broadcast-pin"></i> <h3>Status Online em Tempo Real</h3> <p>Agora você pode ver instantaneamente se um cliente está online com o indicador de status ao lado do ID.</p> </div>
+                        <div class="carousel-slide"> <i class="bi bi-display"></i> <h3>Detecção de Dispositivo</h3> <p>Saiba se seu cliente está acessando do Desktop ou Celular através de um ícone claro em cada card.</p> </div>
+                        <div class="carousel-slide"> <i class="bi bi-bar-chart-line-fill"></i> <h3>Dashboard com Gráficos</h3> <p>Tenha um controle de relatórios muito melhor com os novos gráficos de funil e status na barra lateral.</p> </div>
+                        <div class="carousel-slide"> <i class="bi bi-signpost-split-fill"></i> <h3>Rastreamento de Etapa</h3> <p>Acompanhe em qual estágio do processo seu cliente está, desde a tela de login até a página de QR Code.</p> </div>
+                        <div class="carousel-slide"> <i class="bi bi-person-bounding-box"></i> <h3>Novo Menu de Perfil</h3> <p>Acesse suas informações, altere sua senha e consulte a validade do seu plano na nova área de perfil.</p> </div>
+                        <div class="carousel-slide"> <i class="bi bi-gem"></i> <h3>E muito mais em breve!</h3> <p>Estamos trabalhando constantemente para trazer ainda mais novidades e ferramentas para você. Fique de olho!</p> </div>
+                    </div>
+                </div>
+                <div class="carousel-nav">
+                    <button class="carousel-btn" id="prev-btn"><i class="bi bi-arrow-left-circle-fill"></i></button>
+                    <div class="carousel-dots" id="carousel-dots"></div>
+                    <button class="carousel-btn" id="next-btn"><i class="bi bi-arrow-right-circle-fill"></i></button>
+                </div>
+                <div class="modal-footer">
+                    <label class="dont-show-again">
+                        <input type="checkbox" id="dont-show-again-checkbox">
+                        Não mostrar novamente
+                    </label>
+                </div>
+            </div>
+        </div>
         <aside class="sidebar-left">
             <h2>Ferramentas do Admin</h2>
             <div class="admin-profile">
@@ -143,7 +208,6 @@ $acesso_expirado = $agora > $data_expiracao;
                     <a href="logout.php" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Sair</a>
                 </div>
             </div>
-
             <div class="btn-group">
                 <button class="btn-sidebar" onclick="apagarTudo()"><i class="bi bi-trash3-fill"></i> Apagar Tudo</button>
                 <button class="btn-sidebar" onclick="exportarTudo()"><i class="bi bi-download"></i> Exportar Todos</button>
@@ -162,11 +226,11 @@ $acesso_expirado = $agora > $data_expiracao;
             <div class="dashboard-card">
                 <div class="chart-container">
                     <h3>Funil de Conversão</h3>
-                    <canvas id="funnelChart" width="300" height="200"></canvas>
+                    <canvas id="funnelChart"></canvas>
                 </div>
                 <div class="chart-container">
                     <h3>Status dos Leads</h3>
-                    <canvas id="statusChart" width="300" height="250"></canvas>
+                    <canvas id="statusChart"></canvas>
                 </div>
             </div>
         </aside>
@@ -179,6 +243,7 @@ $acesso_expirado = $agora > $data_expiracao;
         document.addEventListener('DOMContentLoaded', () => {
             if (document.querySelector('.lock-overlay')) return;
 
+            // Lógica de Notificação e timers
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
             }
@@ -191,14 +256,13 @@ $acesso_expirado = $agora > $data_expiracao;
                 carregarEstatisticas();
             }, 5000);
 
+            // Lógica do menu dropdown do avatar
             const avatarBtn = document.getElementById('avatar-btn');
             const dropdown = document.getElementById('avatar-dropdown');
-
             avatarBtn.addEventListener('click', (event) => {
                 event.stopPropagation();
                 dropdown.classList.toggle('show');
             });
-
             window.addEventListener('click', (event) => {
                 if (dropdown && !avatarBtn.contains(event.target) && !dropdown.contains(event.target)) {
                     if (dropdown.classList.contains('show')) {
@@ -206,6 +270,52 @@ $acesso_expirado = $agora > $data_expiracao;
                     }
                 }
             });
+
+            // LÓGICA DO MODAL/CARROSSEL DE NOVIDADES
+            const newsModal = document.getElementById('news-modal');
+            const closeModalBtn = document.getElementById('modal-close');
+            const dontShowCheckbox = document.getElementById('dont-show-again-checkbox');
+
+            if (localStorage.getItem('hideAdminUpdateModal') !== 'true') {
+                newsModal.style.display = 'flex';
+            }
+            closeModalBtn.addEventListener('click', () => newsModal.style.display = 'none');
+            dontShowCheckbox.addEventListener('change', () => {
+                localStorage.setItem('hideAdminUpdateModal', dontShowCheckbox.checked);
+            });
+            
+            const track = document.getElementById('carousel-track');
+            const slides = Array.from(track.children);
+            const nextButton = document.getElementById('next-btn');
+            const prevButton = document.getElementById('prev-btn');
+            const dotsNav = document.getElementById('carousel-dots');
+            
+            if(slides.length > 0) {
+                const slideWidth = slides[0].getBoundingClientRect().width;
+                slides.forEach((slide, index) => {
+                    const dot = document.createElement('button');
+                    dot.classList.add('carousel-dot');
+                    if (index === 0) dot.classList.add('active');
+                    dotsNav.appendChild(dot);
+                    dot.addEventListener('click', () => moveToSlide(index));
+                });
+                
+                const dots = Array.from(dotsNav.children);
+                let currentIndex = 0;
+
+                const moveToSlide = (targetIndex) => {
+                    if (track) track.style.transform = `translateX(-${slideWidth * targetIndex}px)`;
+                    if(dots[currentIndex]) dots[currentIndex].classList.remove('active');
+                    if(dots[targetIndex]) dots[targetIndex].classList.add('active');
+                    currentIndex = targetIndex;
+                };
+                nextButton.addEventListener('click', () => {
+                    if (currentIndex < slides.length - 1) moveToSlide(currentIndex + 1);
+                });
+                prevButton.addEventListener('click', () => {
+                    if (currentIndex > 0) moveToSlide(currentIndex - 1);
+                });
+            }
         });
         
         function carregarEstatisticas() {
@@ -215,199 +325,150 @@ $acesso_expirado = $agora > $data_expiracao;
                     const funnelCtx = document.getElementById('funnelChart').getContext('2d');
                     const funnelData = {
                         labels: ['Total de Acessos', 'Forneceram Senha', 'Chegaram ao QR Code'],
-                        datasets: [{
-                            label: 'Contagem de Usuários',
-                            data: [stats.total_acessos, stats.com_senha, stats.na_tela_qrcode],
-                            backgroundColor: ['rgba(0, 158, 247, 0.6)', 'rgba(255, 193, 7, 0.6)', 'rgba(80, 205, 137, 0.6)'],
-                            borderColor: ['rgb(0, 158, 247)', 'rgb(255, 193, 7)', 'rgb(80, 205, 137)'],
-                            borderWidth: 1
-                        }]
+                        datasets: [{ label: 'Contagem', data: [stats.total_acessos, stats.com_senha, stats.na_tela_qrcode], backgroundColor: ['rgba(0, 158, 247, 0.7)', 'rgba(255, 193, 7, 0.7)', 'rgba(80, 205, 137, 0.7)'] }]
                     };
-                    
                     if (funnelChartInstance) {
                         funnelChartInstance.data.datasets[0].data = funnelData.datasets[0].data;
                         funnelChartInstance.update();
                     } else {
-                        funnelChartInstance = new Chart(funnelCtx, {
-                            type: 'bar',
-                            data: funnelData,
-                            options: { 
-                                responsive: true, maintainAspectRatio: true,
-                                scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
-                                plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
-                            }
-                        });
+                        funnelChartInstance = new Chart(funnelCtx, { type: 'bar', data: funnelData, options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
+                            plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                        }});
                     }
-
                     const statusCtx = document.getElementById('statusChart').getContext('2d');
                     const totalPendentes = Math.max(0, stats.total_acessos - stats.aprovados - stats.negados);
                     const statusData = {
                         labels: ['Aprovados', 'Negados', 'Pendentes'],
-                        datasets: [{
-                            label: 'Status dos Leads',
-                            data: [stats.aprovados, stats.negados, totalPendentes],
-                            backgroundColor: ['rgba(80, 205, 137, 0.7)', 'rgba(241, 65, 108, 0.7)', 'rgba(161, 165, 183, 0.7)'],
-                            hoverOffset: 4
-                        }]
+                        datasets: [{ data: [stats.aprovados, stats.negados, totalPendentes], backgroundColor: ['rgba(80, 205, 137, 0.8)', 'rgba(241, 65, 108, 0.8)', 'rgba(161, 165, 183, 0.8)'], hoverOffset: 4 }]
                     };
-
                     if(statusChartInstance) {
                         statusChartInstance.data.datasets[0].data = statusData.datasets[0].data;
                         statusChartInstance.update();
                     } else {
-                        statusChartInstance = new Chart(statusCtx, {
-                            type: 'doughnut',
-                            data: statusData,
-                            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: 'var(--text-muted)' } } } }
-                        });
+                        statusChartInstance = new Chart(statusCtx, { type: 'doughnut', data: statusData, options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                        }});
                     }
                 })
                 .catch(error => console.error("Erro ao carregar estatísticas:", error));
         }
 
         function carregarFraseMotivacional() {
-            fetch('get_motivational.php')
-                .then(res => res.json())
-                .then(data => {
-                    const quoteElement = document.querySelector('.motivational-quote');
-                    if(quoteElement) {
-                        quoteElement.textContent = `"${data.phrase}"`;
-                    }
-                })
-                .catch(err => {
-                    console.error('Erro ao buscar frase:', err);
-                    const quoteElement = document.querySelector('.motivational-quote');
-                    if(quoteElement) {
-                        quoteElement.textContent = '"A persistência realiza o impossível."';
-                    }
-                });
+            fetch('get_motivational.php').then(res => res.json()).then(data => {
+                const el = document.querySelector('.motivational-quote');
+                if(el) el.textContent = `"${data.phrase}"`;
+            }).catch(err => console.error('Erro ao buscar frase:', err));
         }
+
         function checkOnlineStatus(last_active_at) {
             if (!last_active_at) return false;
             const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
             const now = new Date();
-            const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
-            return diffSeconds < 25;
+            return ((now.getTime() - lastActiveDate.getTime()) / 1000) < 25;
         }
+
         function carregarInicial() {
-            fetch('dados.php')
-                .then(res => res.json())
-                .then(data => { 
-                    const tabela = document.querySelector('#tabela');
-                    tabela.innerHTML = '';
-                    data.forEach(cliente => {
-                        const card = document.createElement('div');
-                        card.className = 'card';
-                        card.setAttribute('data-id', cliente.cliente_id);
-                        card.innerHTML = criarCardHTML(cliente);
-                        tabela.appendChild(card);
-                    });
-                })
-                .catch((error) => {
-                    console.error("Erro ao carregar dados iniciais:", error);
-                    const tabela = document.querySelector('#tabela');
-                    tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados.</p>';
+            fetch('dados.php').then(res => res.json()).then(data => { 
+                const tabela = document.querySelector('#tabela');
+                tabela.innerHTML = '';
+                data.forEach(cliente => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.setAttribute('data-id', cliente.cliente_id);
+                    card.innerHTML = criarCardHTML(cliente);
+                    tabela.appendChild(card);
                 });
+            }).catch(err => {
+                console.error("Erro ao carregar dados iniciais:", err);
+                document.querySelector('#tabela').innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados.</p>';
+            });
         }
+        
+        function atualizarTabela() {
+            fetch('dados.php').then(res => res.json()).then(data => {
+                const tabela = document.querySelector('#tabela');
+                const cardsAtuais = new Map(Array.from(tabela.querySelectorAll('.card')).map(c => [c.dataset.id, c]));
+                const idsRecebidos = new Set(data.map(c => c.cliente_id));
+
+                for (const [id, cardElement] of cardsAtuais.entries()) {
+                    if (!idsRecebidos.has(id)) {
+                        cardElement.remove();
+                    }
+                }
+                data.forEach(cliente => {
+                    const cardExistente = tabela.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
+                    if (cardExistente) {
+                        atualizarStatusCard(cliente);
+                    } else {
+                        const cardNovo = document.createElement('div');
+                        cardNovo.className = 'card';
+                        cardNovo.setAttribute('data-id', cliente.cliente_id);
+                        cardNovo.innerHTML = criarCardHTML(cliente);
+                        tabela.prepend(cardNovo);
+                    }
+                });
+            }).catch(error => console.error("Erro ao atualizar tabela:", error));
+        }
+
         function atualizarStatusCard(cliente) {
             const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
             if (!card) return;
-            const statusEl = card.querySelector('.status-value');
-            if (statusEl && statusEl.textContent !== cliente.status) {
-                statusEl.textContent = cliente.status;
-            }
-            const senhaEl = card.querySelector('.senha-value');
-            if (senhaEl && senhaEl.textContent !== cliente.senha) {
-                senhaEl.textContent = cliente.senha;
-            }
+            ['status', 'senha', 'page'].forEach(key => {
+                const el = card.querySelector(`.${key === 'page' ? 'page' : key}-value`);
+                const prop = key === 'page' ? 'current_page' : key;
+                if (el && el.textContent !== cliente[prop]) {
+                    el.textContent = cliente[prop];
+                }
+            });
             const onlineStatusEl = card.querySelector('.online-status');
             if (onlineStatusEl) {
                 const isOnline = checkOnlineStatus(cliente.last_active_at);
                 onlineStatusEl.classList.toggle('online', isOnline);
                 onlineStatusEl.classList.toggle('offline', !isOnline);
             }
-            const pageEl = card.querySelector('.page-value');
-            if (pageEl && pageEl.textContent !== cliente.current_page) {
-                pageEl.textContent = cliente.current_page;
-            }
             const deviceIconEl = card.querySelector('.device-info .bi');
             const deviceTextEl = card.querySelector('.device-info span');
             if (deviceIconEl && deviceTextEl) {
                 if (cliente.device_type === 'Desktop' && !deviceIconEl.classList.contains('bi-pc-display')) {
-                    deviceIconEl.className = 'bi bi-pc-display';
-                    deviceTextEl.textContent = 'Acessando via Desktop';
+                    deviceIconEl.className = 'bi bi-pc-display'; deviceTextEl.textContent = 'Acessando via Desktop';
                 } else if (cliente.device_type === 'Mobile' && !deviceIconEl.classList.contains('bi-phone-fill')) {
-                    deviceIconEl.className = 'bi bi-phone-fill';
-                    deviceTextEl.textContent = 'Acessando via Celular';
+                    deviceIconEl.className = 'bi bi-phone-fill'; deviceTextEl.textContent = 'Acessando via Celular';
                 }
             }
         }
 
-        function atualizarTabela() {
-            fetch('dados.php')
-                .then(res => res.json())
-                .then(data => {
-                    const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
-                    const idsNovos = new Set(data.map(c => String(c.cliente_id)));
-                    const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(cliente.cliente_id)));
-                    const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
-                    if (temNovosClientes || temClientesRemovidos) {
-                        carregarInicial();
-                    } else {
-                        data.forEach(cliente => atualizarStatusCard(cliente));
-                    }
-                })
-                .catch(error => {
-                    console.error("Erro ao atualizar tabela:", error);
-                });
-        }
-
         function formatarDataBR(dataString) {
-            if (!dataString) {
-                return 'Data indisponível';
-            }
-            // Cria um objeto Date a partir da string de data (ex: "2025-07-14 02:57:13")
+            if (!dataString) return 'Data indisponível';
             const data = new Date(dataString);
-
-            // Verifica se a data é válida
-            if (isNaN(data.getTime())) {
-                return 'Data inválida';
-            }
-
+            if (isNaN(data.getTime())) return 'Data inválida';
             const dia = String(data.getDate()).padStart(2, '0');
-            const mes = String(data.getMonth() + 1).padStart(2, '0'); // Mês começa em 0
+            const mes = String(data.getMonth() + 1).padStart(2, '0');
             const ano = data.getFullYear();
-            
             const horas = String(data.getHours()).padStart(2, '0');
             const minutos = String(data.getMinutes()).padStart(2, '0');
-            const segundos = String(data.getSeconds()).padStart(2, '0');
-
-            return `${dia}/${mes}/${ano} ${horas}:${minutos}:${segundos}`;
+            return `${dia}/${mes}/${ano} ${horas}:${minutos}`;
         }
 
         function criarCardHTML(cliente) {
             const onlineClass = checkOnlineStatus(cliente.last_active_at) ? 'online' : 'offline';
-            
-            let deviceIcon = 'bi-question-circle';
-            let deviceText = 'Dispositivo Desconhecido';
-
+            let deviceIcon = 'bi-question-circle', deviceText = 'Dispositivo Desconhecido';
             if (cliente.device_type === 'Desktop') {
-                deviceIcon = 'bi-pc-display';
-                deviceText = 'Acessando via Desktop';
+                deviceIcon = 'bi-pc-display'; deviceText = 'Acessando via Desktop';
             } else if (cliente.device_type === 'Mobile') {
-                deviceIcon = 'bi-phone-fill';
-                deviceText = 'Acessando via Celular';
+                deviceIcon = 'bi-phone-fill'; deviceText = 'Acessando via Celular';
             }
-
             return `
                 <div class="card-header">
                     <div class="card-title">
                         <span class="online-status ${onlineClass}" title="Status do Cliente"></span>
                         <h3>Cliente #${cliente.cliente_id}</h3>
                     </div>
-                    
                     <span>${formatarDataBR(cliente.created_at)}</span>
-
                 </div>
                 <div class="card-body">
                     <div class="data-item"><strong>Identificador:</strong> <span>${cliente.identificador}</span></div>
@@ -415,10 +476,7 @@ $acesso_expirado = $agora > $data_expiracao;
                     <div class="data-item"><strong>IP:</strong> <span>${cliente.ip}</span></div>
                     <div class="data-item"><strong>Status:</strong> <span class="status-value">${cliente.status}</span></div>
                     <div class="data-item"><strong>Página Atual:</strong> <span class="page-value">${cliente.current_page}</span></div>
-                    <div class="device-info">
-                        <i class="bi ${deviceIcon}"></i>
-                        <span>${deviceText}</span>
-                    </div>
+                    <div class="device-info"> <i class="bi ${deviceIcon}"></i> <span>${deviceText}</span> </div>
                 </div>
                 <div class="card-footer">
                     <div class="actions-grid">
@@ -429,50 +487,38 @@ $acesso_expirado = $agora > $data_expiracao;
                     </div>
                     <div class="upload-area">
                         <div class="paste-area" contenteditable="true" data-id="${cliente.cliente_id}" onpaste="handlePaste(event, this)">Cole aqui o print do QR Code</div>
-                        <div class="qr-display">
-                            <img class="qr-preview" style="display:none;" />
-                            <button class="remove-btn" style="display:none;" onclick="removerImagem(this)">Remover</button>
-                        </div>
+                        <div class="qr-display"> <img class="qr-preview" style="display:none;" /> <button class="remove-btn" style="display:none;" onclick="removerImagem(this)">Remover</button> </div>
                     </div>
                 </div>
             `;
         }
-        function apagarTudo() {
-            if (confirm('Tem certeza que deseja apagar todos os registros? Esta ação não pode ser desfeita.')) {
-                fetch('delete.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'apagar_tudo=1' }).then(res => res.text()).then(msg => { alert(msg); carregarInicial(); });
-            }
-        }
-        function mudarStatus(cliente_id, status) {
-            fetch('status.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `cliente_id=${cliente_id}&status=${status}` }).then(res => { if(res.ok){ /* A atualização visual agora é feita pelo atualizarTabela */ } });
-        }
-        function excluirCliente(cliente_id) {
-            if (confirm(`Tem certeza que deseja excluir o cliente #${cliente_id}?`)) {
-                fetch('delete.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `cliente_id=${encodeURIComponent(cliente_id)}` }).then(res => res.text()).then(msg => { alert(msg); carregarInicial(); });
-            }
-        }
+        
+        function apagarTudo() { if (confirm('Tem certeza?')) { fetch('delete.php', { method: 'POST', body: 'apagar_tudo=1' }).then(res => res.text()).then(msg => { alert(msg); carregarInicial(); }); } }
+        function mudarStatus(cliente_id, status) { fetch('status.php', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: `cliente_id=${cliente_id}&status=${status}` }); }
+        function excluirCliente(cliente_id) { if (confirm(`Excluir cliente #${cliente_id}?`)) { fetch('delete.php', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: `cliente_id=${encodeURIComponent(cliente_id)}` }).then(res=>res.text()).then(msg=>{alert(msg); carregarInicial();}); } }
         function exportarTudo() { window.open('exportar.php?all=1', '_blank'); }
         function exportarUm(cliente_id) { window.open(`exportar.php?id=${cliente_id}`, '_blank'); }
-        function removerImagem(botao) { const card = botao.closest('.card'); const preview = card.querySelector('.qr-preview'); preview.src = ''; preview.style.display = 'none'; botao.style.display = 'none'; }
+        function removerImagem(botao) { const p = botao.parentElement; p.querySelector('.qr-preview').src=''; p.querySelector('.qr-preview').style.display='none'; botao.style.display='none'; }
+        
         function handlePaste(event, el) {
             event.preventDefault();
             const cliente_id = el.dataset.id;
             const items = (event.clipboardData || window.clipboardData).items;
             for (const item of items) {
-                if (item.type.indexOf("image") === 0) {
-                    const blob = item.getAsFile();
-                    const img = new Image();
-                    img.src = URL.createObjectURL(blob);
-                    img.onload = () => {
-                        const canvas = document.createElement("canvas");
-                        canvas.width = img.width; canvas.height = img.height;
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0);
-                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                        const code = jsQR(imageData.data, canvas.width, canvas.height);
-                        if (code) { cropAndSend(canvas, code.location, cliente_id, el); } else { alert("Nenhum QR Code foi detectado na imagem colada."); }
-                    };
-                    return;
-                }
+                if (item.type.indexOf("image") !== 0) continue;
+                const blob = item.getAsFile();
+                const img = new Image();
+                img.src = URL.createObjectURL(blob);
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = img.width; canvas.height = img.height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, canvas.width, canvas.height);
+                    if (code) { cropAndSend(canvas, code.location, cliente_id, el); } else { alert("Nenhum QR Code foi detectado na imagem colada."); }
+                };
+                return;
             }
         }
         function cropAndSend(canvas, location, cliente_id, element) {
@@ -498,7 +544,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 .catch(() => { alert("Erro ao enviar QR colado."); element.textContent = 'Falha ao enviar. Tente novamente.'; });
             }, "image/png");
         }
-        function getCookie(name) { const value = `; ${document.cookie}`; const parts = value.split(`; ${name}=`); if (parts.length === 2) return parts.pop().split(';').shift(); }
+        function getCookie(name) { const v = `; ${document.cookie}`; const p = v.split(`; ${name}=`); if (p.length === 2) return p.pop().split(';').shift(); }
     </script>
 </body>
 </html>
