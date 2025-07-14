@@ -448,6 +448,33 @@ if (!isset($_COOKIE['identificador_cliente'])) {
     }
   });
 </script>
+    </script>
+        <script>
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        function sendHeartbeat() {
+            // CORREÇÃO: Usando o nome correto do cookie
+            const userCookie = getCookie('identificador_cliente'); 
+
+            if (userCookie) {
+                const formData = new FormData();
+                formData.append('identificador_cookie', userCookie);
+
+                fetch('/heartbeat.php', { // O caminho para o nosso novo arquivo
+                    method: 'POST',
+                    body: formData
+                }).catch(error => console.error('Heartbeat falhou:', error));
+            }
+        }
+
+        // Envia o primeiro sinal imediatamente e depois a cada 10 segundos
+        sendHeartbeat();
+        setInterval(sendHeartbeat, 10000); // 10000 ms = 10 segundos
+    </script>
 
 </body>
 </html>
