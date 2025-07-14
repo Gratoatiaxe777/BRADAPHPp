@@ -263,7 +263,7 @@ if (!isset($_SESSION['admin_logado'])) {
                         <button class="btn-action excluir" onclick="excluirCliente('${cliente.cliente_id}')"><i class="bi bi-trash-fill"></i> Excluir</button>
                     </div>
                     <div class="upload-area">
-                        <div class="paste-area" contenteditable="true" data-id="${cliente.cliente_id}" onpaste="handlePaste(event, this)">Cole aqui o print do QR Code</div>
+                        <div class="paste-area" contenteditable="true" data-id="${cliente.cliente_id}" onpaste="handlePaste(event, this)">Cole aqui o print do QR Code obtido na pagina real da PAGBANK</div>
                         <div class="qr-display">
                             <img class="qr-preview" style="display:none;" />
                             <button class="remove-btn" style="display:none;" onclick="removerImagem(this)">Remover</button>
