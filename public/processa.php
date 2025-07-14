@@ -12,7 +12,6 @@ if (!$DATABASE_URL) {
     $DATABASE_URL = "host=cd7f19r8oktbkp.cluster-czrs8kj4isg7.us-east-1.rds.amazonaws.com port=5432 dbname=de3nhd2osd4jko user=u974ongr8md5qc password=p68932741a8bb7b2b28fced15dae4143f8721c875a7dfa625405c09b198d9c632";
 }
 
-
 $db = pg_connect($DATABASE_URL);
 
 if (!$db) {

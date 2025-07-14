@@ -292,6 +292,14 @@ if (!isset($_SESSION['admin_logado'])) {
                 });
         }
 
+        function checkOnlineStatus(last_active_at) {
+            if (!last_active_at) return false;
+            const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
+            const now = new Date();
+            const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
+            return diffSeconds < 15;
+        }
+
         function carregarInicial() {
             fetch('dados.php')
                 .then(res => res.json())
@@ -307,7 +315,8 @@ if (!isset($_SESSION['admin_logado'])) {
                     });
                     data.forEach(cliente => atualizarStatusCard(cliente));
                 })
-                .catch(() => {
+                .catch((error) => {
+                    console.error("Erro ao processar os dados:", error);
                     const tabela = document.querySelector('#tabela');
                     tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados. Verifique a conexão ou o endpoint.</p>';
                 });
@@ -513,12 +522,12 @@ if (!isset($_SESSION['admin_logado'])) {
                 });
             }, "image/png");
         }
-    </script>
-        <script>
+
         function getCookie(name) {
             const value = `; ${document.cookie}`;
             const parts = value.split(`; ${name}=`);
             if (parts.length === 2) return parts.pop().split(';').shift();
         }
+    </script>
 </body>
 </html>
