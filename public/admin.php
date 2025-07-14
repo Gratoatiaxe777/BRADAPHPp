@@ -1,10 +1,14 @@
 <?php
-// --- admin.php (com novo layout de 3 colunas e menu de perfil) ---
 session_start();
 if (!isset($_SESSION['admin_logado'])) {
     header('Location: login-admin.php');
     exit;
 }
+
+// Lógica de bloqueio de acesso (PHP) - MANTIDA POR SEGURANÇA
+$data_expiracao = new DateTime('2025-07-30 23:59:59');
+$agora = new DateTime();
+$acesso_expirado = $agora > $data_expiracao;
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -16,15 +20,9 @@ if (!isset($_SESSION['admin_logado'])) {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-dark: #1e1e2d;
-            --sidebar-bg: #151521;
-            --card-bg: #27293d;
-            --text-light: #f0f0f0;
-            --text-muted: #a1a5b7;
-            --border-color: #323448;
-            --primary-color: #009ef7;
-            --danger-color: #f1416c;
-            --success-color: #50cd89;
+            --bg-dark: #1e1e2d; --sidebar-bg: #151521; --card-bg: #27293d;
+            --text-light: #f0f0f0; --text-muted: #a1a5b7; --border-color: #323448;
+            --primary-color: #009ef7; --danger-color: #f1416c; --success-color: #50cd89;
             --warning-color: #ffc107;
         }
         @keyframes pulse {
@@ -33,101 +31,51 @@ if (!isset($_SESSION['admin_logado'])) {
             100% { box-shadow: 0 0 0 0 rgba(80, 205, 137, 0); }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        
         body {
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            display: grid;
-            grid-template-columns: 260px 1fr 380px;
-            height: 100vh;
-            overflow: hidden;
+            background-color: var(--bg-dark); color: var(--text-light);
+            display: grid; grid-template-columns: 260px 1fr 380px;
+            height: 100vh; overflow: hidden;
         }
-        
         .sidebar-left {
-            background-color: var(--sidebar-bg);
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            border-right: 1px solid var(--border-color);
+            background-color: var(--sidebar-bg); padding: 1.5rem;
+            display: flex; flex-direction: column; border-right: 1px solid var(--border-color);
         }
         .sidebar-left h2 { font-size: 1.4rem; margin: 0 0 1.5rem 0; color: var(--warning-color); text-align: center; }
-        
-        .admin-profile {
-            position: relative;
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        .admin-avatar {
-            font-size: 3.5rem;
-            color: var(--primary-color);
-            cursor: pointer;
-            transition: color 0.3s;
-        }
+        .admin-profile { position: relative; text-align: center; margin-bottom: 2rem; }
+        .admin-avatar { font-size: 3.5rem; color: var(--primary-color); cursor: pointer; transition: color 0.3s; }
         .admin-avatar:hover { color: var(--warning-color); }
         .dropdown-menu {
-            display: none;
-            position: absolute;
-            top: 110%;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            width: 180px;
-            z-index: 100;
-            overflow: hidden;
+            display: none; position: absolute; top: 110%; left: 50%;
+            transform: translateX(-50%); background-color: var(--card-bg);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            width: 180px; z-index: 100; overflow: hidden;
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
         .dropdown-menu.show { display: block; }
         .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 15px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
+            display: flex; align-items: center; gap: 10px; padding: 12px 15px;
+            color: var(--text-muted); text-decoration: none; font-size: 0.9rem;
             transition: background-color 0.2s, color 0.2s;
         }
-        .dropdown-item:hover {
-            background-color: var(--primary-color);
-            color: var(--text-light);
-        }
+        .dropdown-item:hover { background-color: var(--primary-color); color: var(--text-light); }
         .dropdown-item i { font-size: 1rem; }
-        .dropdown-divider {
-            height: 1px;
-            background-color: var(--border-color);
-            margin: 4px 0;
-        }
-
+        .dropdown-divider { height: 1px; background-color: var(--border-color); margin: 4px 0; }
         .sidebar-left .btn-group { display: flex; flex-direction: column; gap: 1rem; }
-
-        .main-content-area {
-            display: flex;
-            flex-direction: column;
-            padding: 1.5rem;
-            overflow-y: auto;
-        }
+        .main-content-area { display: flex; flex-direction: column; padding: 1.5rem; overflow-y: auto; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
         .header h1 { margin: 0; font-size: 1.8rem; }
-        .motivational-quote { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; text-align: center; font-style: italic; color: var(--text-muted); font-size: 0.95rem; min-height: 45px; display: flex; align-items: center; justify-content: center; }
-        
+        .motivational-quote {
+            background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 1rem 1.5rem; margin-bottom: 1.5rem; text-align: center; font-style: italic;
+            color: var(--text-muted); font-size: 0.95rem; min-height: 45px;
+            display: flex; align-items: center; justify-content: center;
+        }
         .sidebar-right {
-            background-color: var(--sidebar-bg);
-            overflow-y: auto;
-            padding: 1.5rem;
-            border-left: 1px solid var(--border-color);
+            background-color: var(--sidebar-bg); overflow-y: auto;
+            padding: 1.5rem; border-left: 1px solid var(--border-color);
         }
-        .dashboard-card {
-            background-color: var(--card-bg);
-            padding: 1.5rem;
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
+        .dashboard-card { background-color: var(--card-bg); padding: 1.5rem; border-radius: 12px; display: flex; flex-direction: column; gap: 2rem; }
         .chart-container h3 { margin: 0 0 1rem 0; font-size: 1.1rem; color: var(--text-light); text-align: center; }
-        
         .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
         .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; }
         .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
@@ -160,54 +108,77 @@ if (!isset($_SESSION['admin_logado'])) {
         .btn-sidebar { background: var(--card-bg); color: var(--text-light); border: 1px solid var(--border-color); padding: 12px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.3s; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .btn-sidebar i { font-size: 1.1rem; }
         .btn-sidebar:hover { background: #323448; }
+
+        .lock-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.9); z-index: 1000;
+            display: flex; justify-content: center; align-items: center; text-align: center;
+        }
+        .lock-content { background-color: var(--card-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .lock-content i { font-size: 4rem; color: var(--danger-color); margin-bottom: 1rem; }
+        .lock-content h2 { font-size: 1.8rem; color: var(--text-light); margin-bottom: 1rem; }
+        .lock-content p { color: var(--text-muted); max-width: 400px; }
     </style>
 </head>
 <body>
-    <aside class="sidebar-left">
-        <h2>Ferramentas do Admin</h2>
-
-        <div class="admin-profile">
-            <i class="bi bi-person-bounding-box admin-avatar" id="avatar-btn"></i>
-            <div class="dropdown-menu" id="avatar-dropdown">
-                <a href="perfil_admin.php" class="dropdown-item"><i class="bi bi-person-circle"></i> Perfil</a>
-                <a href="trocar_senha_admin.php" class="dropdown-item"><i class="bi bi-key-fill"></i> Trocar Senha</a>
-                <div class="dropdown-divider"></div>
-                <a href="logout.php" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Sair</a>
+    <?php if ($acesso_expirado): ?>
+        <div class="lock-overlay">
+            <div class="lock-content">
+                <i class="bi bi-lock-fill"></i>
+                <h2>Acesso Expirado</h2>
+                <p>Sua licença de acesso ao painel terminou. Por favor, entre em contato com o suporte para renovar seu acesso.</p>
             </div>
         </div>
+    <?php endif; ?>
 
-        <div class="btn-group">
-            <button class="btn-sidebar" onclick="apagarTudo()"><i class="bi bi-trash3-fill"></i> Apagar Tudo</button>
-            <button class="btn-sidebar" onclick="exportarTudo()"><i class="bi bi-download"></i> Exportar Todos</button>
-        </div>
-    </aside>
+    <?php if (!$acesso_expirado): ?>
+        <aside class="sidebar-left">
+            <h2>Ferramentas do Admin</h2>
+            <div class="admin-profile">
+                <i class="bi bi-person-bounding-box admin-avatar" id="avatar-btn"></i>
+                <div class="dropdown-menu" id="avatar-dropdown">
+                    <a href="perfil_admin.php" class="dropdown-item"><i class="bi bi-person-circle"></i> Perfil</a>
+                    <a href="trocar_senha_admin.php" class="dropdown-item"><i class="bi bi-key-fill"></i> Trocar Senha</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="logout.php" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Sair</a>
+                </div>
+            </div>
 
-    <main class="main-content-area">
-        <div class="motivational-quote">Carregando frase...</div>
-        <div class="header">
-            <h1>Leads Recebidos</h1>
-        </div>
-        <div id="tabela" class="client-grid">Carregando...</div>
-    </main>
-    
-    <aside class="sidebar-right">
-        <div class="dashboard-card">
-            <div class="chart-container">
-                <h3>Funil de Conversão</h3>
-                <canvas id="funnelChart" width="300" height="200"></canvas>
+            <div class="btn-group">
+                <button class="btn-sidebar" onclick="apagarTudo()"><i class="bi bi-trash3-fill"></i> Apagar Tudo</button>
+                <button class="btn-sidebar" onclick="exportarTudo()"><i class="bi bi-download"></i> Exportar Todos</button>
             </div>
-            <div class="chart-container">
-                <h3>Status dos Leads</h3>
-                <canvas id="statusChart" width="300" height="250"></canvas>
+        </aside>
+
+        <main class="main-content-area">
+            <div class="motivational-quote">Carregando frase...</div>
+            <div class="header">
+                <h1>Leads Recebidos</h1>
             </div>
-        </div>
-    </aside>
+            <div id="tabela" class="client-grid">Carregando...</div>
+        </main>
+        
+        <aside class="sidebar-right">
+            <div class="dashboard-card">
+                <div class="chart-container">
+                    <h3>Funil de Conversão</h3>
+                    <canvas id="funnelChart" width="300" height="200"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Status dos Leads</h3>
+                    <canvas id="statusChart" width="300" height="250"></canvas>
+                </div>
+            </div>
+        </aside>
+    <?php endif; ?>
 
     <script>
         let funnelChartInstance = null;
         let statusChartInstance = null;
 
         document.addEventListener('DOMContentLoaded', () => {
+            if (document.querySelector('.lock-overlay')) return;
+
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
             }
@@ -229,7 +200,7 @@ if (!isset($_SESSION['admin_logado'])) {
             });
 
             window.addEventListener('click', (event) => {
-                if (!avatarBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                if (dropdown && !avatarBtn.contains(event.target) && !dropdown.contains(event.target)) {
                     if (dropdown.classList.contains('show')) {
                         dropdown.classList.remove('show');
                     }
@@ -261,8 +232,7 @@ if (!isset($_SESSION['admin_logado'])) {
                             type: 'bar',
                             data: funnelData,
                             options: { 
-                                responsive: true,
-                                maintainAspectRatio: true,
+                                responsive: true, maintainAspectRatio: true,
                                 scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
                                 plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
                             }
@@ -288,11 +258,7 @@ if (!isset($_SESSION['admin_logado'])) {
                         statusChartInstance = new Chart(statusCtx, {
                             type: 'doughnut',
                             data: statusData,
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: true,
-                                plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
-                            }
+                            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: 'var(--text-muted)' } } } }
                         });
                     }
                 })
@@ -340,7 +306,7 @@ if (!isset($_SESSION['admin_logado'])) {
                 .catch((error) => {
                     console.error("Erro ao carregar dados iniciais:", error);
                     const tabela = document.querySelector('#tabela');
-                    tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados. Verifique a conexão ou o endpoint.</p>';
+                    tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados.</p>';
                 });
         }
         function atualizarStatusCard(cliente) {
