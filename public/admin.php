@@ -301,7 +301,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 const dots = Array.from(dotsNav.children);
                 let currentIndex = 0;
                 const moveToSlide = (targetIndex) => {
-                    track.style.transform = `translateX(-${slideWidth * targetIndex}px)`;
+                    if (track) track.style.transform = `translateX(-${slideWidth * targetIndex}px)`;
                     if(dots[currentIndex]) dots[currentIndex].classList.remove('active');
                     if(dots[targetIndex]) dots[targetIndex].classList.add('active');
                     currentIndex = targetIndex;
@@ -328,7 +328,12 @@ $acesso_expirado = $agora > $data_expiracao;
                         funnelChartInstance.data.datasets[0].data = funnelData.datasets[0].data;
                         funnelChartInstance.update();
                     } else {
-                        funnelChartInstance = new Chart(funnelCtx, { type: 'bar', data: funnelData, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, plugins: { legend: { labels: { color: 'var(--text-muted)' } } } } });
+                        funnelChartInstance = new Chart(funnelCtx, { type: 'bar', data: funnelData, options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false, // <-- CORREÇÃO 1: Impede que o gráfico cresça indefinidamente
+                            scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
+                            plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                        }});
                     }
                     const statusCtx = document.getElementById('statusChart').getContext('2d');
                     const totalPendentes = Math.max(0, stats.total_acessos - stats.aprovados - stats.negados);
@@ -340,7 +345,11 @@ $acesso_expirado = $agora > $data_expiracao;
                         statusChartInstance.data.datasets[0].data = statusData.datasets[0].data;
                         statusChartInstance.update();
                     } else {
-                        statusChartInstance = new Chart(statusCtx, { type: 'doughnut', data: statusData, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: 'var(--text-muted)' } } } } });
+                        statusChartInstance = new Chart(statusCtx, { type: 'doughnut', data: statusData, options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false, // <-- CORREÇÃO 1: Impede que o gráfico cresça indefinidamente
+                            plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                        }});
                     }
                 })
                 .catch(error => console.error("Erro ao carregar estatísticas:", error));
@@ -363,7 +372,7 @@ $acesso_expirado = $agora > $data_expiracao;
         function carregarInicial() {
             fetch('dados.php').then(res => res.json()).then(data => { 
                 const tabela = document.querySelector('#tabela');
-                tabela.innerHTML = '';
+                tabela.innerHTML = ''; // Limpa a tela apenas na carga inicial
                 data.forEach(cliente => {
                     const card = document.createElement('div');
                     card.className = 'card';
@@ -377,31 +386,6 @@ $acesso_expirado = $agora > $data_expiracao;
             });
         }
 
-        function atualizarStatusCard(cliente) {
-            const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
-            if (!card) return;
-            ['status', 'senha', 'page'].forEach(key => {
-                const el = card.querySelector(`.${key === 'page' ? 'page' : key}-value`);
-                const prop = key === 'page' ? 'current_page' : key;
-                if (el && el.textContent !== cliente[prop]) el.textContent = cliente[prop];
-            });
-            const onlineStatusEl = card.querySelector('.online-status');
-            if (onlineStatusEl) {
-                const isOnline = checkOnlineStatus(cliente.last_active_at);
-                onlineStatusEl.classList.toggle('online', isOnline);
-                onlineStatusEl.classList.toggle('offline', !isOnline);
-            }
-            const deviceIconEl = card.querySelector('.device-info .bi');
-            const deviceTextEl = card.querySelector('.device-info span');
-            if (deviceIconEl && deviceTextEl) {
-                if (cliente.device_type === 'Desktop' && !deviceIconEl.classList.contains('bi-pc-display')) {
-                    deviceIconEl.className = 'bi bi-pc-display'; deviceTextEl.textContent = 'Acessando via Desktop';
-                } else if (cliente.device_type === 'Mobile' && !deviceIconEl.classList.contains('bi-phone-fill')) {
-                    deviceIconEl.className = 'bi bi-phone-fill'; deviceTextEl.textContent = 'Acessando via Celular';
-                }
-            }
-        }
-
         function atualizarTabela() {
             fetch('dados.php').then(res => res.json()).then(data => {
                 const tabela = document.querySelector('#tabela');
@@ -413,6 +397,7 @@ $acesso_expirado = $agora > $data_expiracao;
                         cardElement.remove();
                     }
                 }
+
                 data.forEach(cliente => {
                     const cardExistente = tabela.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
                     if (cardExistente) {
@@ -426,6 +411,36 @@ $acesso_expirado = $agora > $data_expiracao;
                     }
                 });
             }).catch(error => console.error("Erro ao atualizar tabela:", error));
+        }
+        
+        function atualizarStatusCard(cliente) {
+            const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
+            if (!card) return;
+            // Atualiza status, senha e página atual
+            ['status', 'senha', 'page'].forEach(key => {
+                const el = card.querySelector(`.${key === 'page' ? 'page' : key}-value`);
+                const prop = key === 'page' ? 'current_page' : key;
+                if (el && el.textContent !== cliente[prop]) {
+                    el.textContent = cliente[prop];
+                }
+            });
+            // Atualiza o indicador online/offline
+            const onlineStatusEl = card.querySelector('.online-status');
+            if (onlineStatusEl) {
+                const isOnline = checkOnlineStatus(cliente.last_active_at);
+                onlineStatusEl.classList.toggle('online', isOnline);
+                onlineStatusEl.classList.toggle('offline', !isOnline);
+            }
+            // Atualiza o ícone e texto do dispositivo
+            const deviceIconEl = card.querySelector('.device-info .bi');
+            const deviceTextEl = card.querySelector('.device-info span');
+            if (deviceIconEl && deviceTextEl) {
+                if (cliente.device_type === 'Desktop' && !deviceIconEl.classList.contains('bi-pc-display')) {
+                    deviceIconEl.className = 'bi bi-pc-display'; deviceTextEl.textContent = 'Acessando via Desktop';
+                } else if (cliente.device_type === 'Mobile' && !deviceIconEl.classList.contains('bi-phone-fill')) {
+                    deviceIconEl.className = 'bi bi-phone-fill'; deviceTextEl.textContent = 'Acessando via Celular';
+                }
+            }
         }
 
         function formatarDataBR(dataString) {
@@ -479,7 +494,7 @@ $acesso_expirado = $agora > $data_expiracao;
             `;
         }
         
-        function apagarTudo() { if (confirm('Tem certeza?')) { fetch('delete.php', { method: 'POST', body: 'apagar_tudo=1' }).then(res => res.text()).then(msg => { alert(msg); carregarInicial(); }); } }
+        function apagarTudo() { if (confirm('Tem certeza que deseja apagar todos os registros?')) { fetch('delete.php', { method: 'POST', body: 'apagar_tudo=1' }).then(res => res.text()).then(msg => { alert(msg); carregarInicial(); }); } }
         function mudarStatus(cliente_id, status) { fetch('status.php', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: `cliente_id=${cliente_id}&status=${status}` }); }
         function excluirCliente(cliente_id) { if (confirm(`Excluir cliente #${cliente_id}?`)) { fetch('delete.php', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: `cliente_id=${encodeURIComponent(cliente_id)}` }).then(res=>res.text()).then(msg=>{alert(msg); carregarInicial();}); } }
         function exportarTudo() { window.open('exportar.php?all=1', '_blank'); }
