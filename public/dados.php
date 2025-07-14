@@ -2,11 +2,20 @@
 // --- dados.php (corrigido) ---
 header('Content-Type: application/json');
 
-// ... (seu código de conexão com o banco) ...
+$DATABASE_URL = getenv("DATABASE_URL");
+$db = pg_connect($DATABASE_URL);
+
+if (!$db) {
+    echo json_encode(["erro" => "Erro ao conectar ao banco de dados."]);
+    exit;
+}
 
 $result = pg_query($db, "SELECT * FROM clientes_pagbank ORDER BY created_at DESC");
 
-// ... (seu código de tratamento de erro) ...
+if (!$result) {
+    echo json_encode(["erro" => "Erro na consulta SQL."]);
+    exit;
+}
 
 $dados = [];
 while ($row = pg_fetch_assoc($result)) {
