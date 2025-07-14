@@ -121,6 +121,7 @@ $acesso_expirado = $agora > $data_expiracao;
     </style>
 </head>
 <body>
+
     <?php if ($acesso_expirado): ?>
         <div class="lock-overlay">
             <div class="lock-content">
@@ -130,35 +131,8 @@ $acesso_expirado = $agora > $data_expiracao;
             </div>
         </div>
     <?php endif; ?>
+
     <?php if (!$acesso_expirado): ?>
-        <div class="modal-overlay" id="news-modal">
-            <div class="modal-content">
-                <span class="modal-close-btn" id="modal-close">&times;</span>
-                <h2>Bem-vindo(a) ao Painel Admin 2.0!</h2>
-                <div class="carousel">
-                    <div class="carousel-track" id="carousel-track">
-                        <div class="carousel-slide"> <i class="bi bi-stars"></i> <h3>Painel Remasterizado</h3> <p>Apresentamos uma interface totalmente nova, mais rápida, limpa e intuitiva para otimizar seu trabalho.</p> </div>
-                        <div class="carousel-slide"> <i class="bi bi-broadcast-pin"></i> <h3>Status Online em Tempo Real</h3> <p>Agora você pode ver instantaneamente se um cliente está online com o indicador de status ao lado do ID.</p> </div>
-                        <div class="carousel-slide"> <i class="bi bi-display"></i> <h3>Detecção de Dispositivo</h3> <p>Saiba se seu cliente está acessando do Desktop ou Celular através de um ícone claro em cada card.</p> </div>
-                        <div class="carousel-slide"> <i class="bi bi-bar-chart-line-fill"></i> <h3>Dashboard com Gráficos</h3> <p>Tenha um controle de relatórios muito melhor com os novos gráficos de funil e status na barra lateral.</p> </div>
-                        <div class="carousel-slide"> <i class="bi bi-signpost-split-fill"></i> <h3>Rastreamento de Etapa</h3> <p>Acompanhe em qual estágio do processo seu cliente está, desde a tela de login até a página de QR Code.</p> </div>
-                        <div class="carousel-slide"> <i class="bi bi-person-bounding-box"></i> <h3>Novo Menu de Perfil</h3> <p>Acesse suas informações, altere sua senha e consulte a validade do seu plano na nova área de perfil.</p> </div>
-                        <div class="carousel-slide"> <i class="bi bi-gem"></i> <h3>E muito mais em breve!</h3> <p>Estamos trabalhando constantemente para trazer ainda mais novidades e ferramentas para você. Fique de olho!</p> </div>
-                    </div>
-                </div>
-                <div class="carousel-nav">
-                    <button class="carousel-btn" id="prev-btn"><i class="bi bi-arrow-left-circle-fill"></i></button>
-                    <div class="carousel-dots" id="carousel-dots"></div>
-                    <button class="carousel-btn" id="next-btn"><i class="bi bi-arrow-right-circle-fill"></i></button>
-                </div>
-                <div class="modal-footer">
-                    <label class="dont-show-again">
-                        <input type="checkbox" id="dont-show-again-checkbox">
-                        Não mostrar novamente
-                    </label>
-                </div>
-            </div>
-        </div>
         <aside class="sidebar-left">
             <h2>Ferramentas do Admin</h2>
             <div class="admin-profile">
@@ -225,7 +199,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 event.stopPropagation();
                 dropdown.classList.toggle('show');
             });
-            
+
             window.addEventListener('click', (event) => {
                 if (dropdown && !avatarBtn.contains(event.target) && !dropdown.contains(event.target)) {
                     if (dropdown.classList.contains('show')) {
@@ -233,67 +207,7 @@ $acesso_expirado = $agora > $data_expiracao;
                     }
                 }
             });
-
-            const newsModal = document.getElementById('news-modal');
-            const closeModalBtn = document.getElementById('modal-close');
-            const dontShowCheckbox = document.getElementById('dont-show-again-checkbox');
-
-            // Verifica se o usuário já marcou para não mostrar
-            if (localStorage.getItem('hideAdminUpdateModal') !== 'true') {
-                newsModal.style.display = 'flex';
-            }
-
-            // Fecha o modal
-            closeModalBtn.addEventListener('click', () => {
-                newsModal.style.display = 'none';
-            });
-
-            // Salva a preferência do usuário
-            dontShowCheckbox.addEventListener('change', () => {
-                localStorage.setItem('hideAdminUpdateModal', dontShowCheckbox.checked);
-            });
-            
-            // Lógica do Carrossel
-            const track = document.getElementById('carousel-track');
-            const slides = Array.from(track.children);
-            const nextButton = document.getElementById('next-btn');
-            const prevButton = document.getElementById('prev-btn');
-            const dotsNav = document.getElementById('carousel-dots');
-
-            const slideWidth = slides[0].getBoundingClientRect().width;
-
-            // Cria os pontinhos de navegação
-            slides.forEach((slide, index) => {
-                const dot = document.createElement('button');
-                dot.classList.add('carousel-dot');
-                if (index === 0) dot.classList.add('active');
-                dotsNav.appendChild(dot);
-                dot.addEventListener('click', () => {
-                    moveToSlide(index);
-                });
-            });
-            
-            const dots = Array.from(dotsNav.children);
-            let currentIndex = 0;
-
-            const moveToSlide = (targetIndex) => {
-                track.style.transform = 'translateX(-' + slideWidth * targetIndex + 'px)';
-                dots[currentIndex].classList.remove('active');
-                dots[targetIndex].classList.add('active');
-                currentIndex = targetIndex;
-            };
-
-            nextButton.addEventListener('click', () => {
-                if (currentIndex === slides.length - 1) return;
-                moveToSlide(currentIndex + 1);
-            });
-
-            prevButton.addEventListener('click', () => {
-                if (currentIndex === 0) return;
-                moveToSlide(currentIndex - 1);
-            });
         });
-        
         
         function carregarEstatisticas() {
             fetch('get_stats.php')
