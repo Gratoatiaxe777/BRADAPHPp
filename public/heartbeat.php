@@ -1,6 +1,16 @@
 <?php
 // MANTENHA O CAMINHO CORRETO PARA SEU ARQUIVO db.php
-require __DIR__ . '/../includes/db.php'; 
+$DATABASE_URL = getenv("DATABASE_URL");
+
+if (!$DATABASE_URL) {
+  die("Erro: DATABASE_URL não definido. Confirme se está rodando no Heroku.");
+}
+
+$db = pg_connect($DATABASE_URL);
+
+if (!$db) {
+  die("Erro ao conectar ao banco de dados PostgreSQL.");
+}
 
 // Verifica se o identificador do cookie foi enviado via POST
 if (isset($_POST['identificador_cookie'])) {
