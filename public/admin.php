@@ -1,5 +1,5 @@
 <?php
-// --- admin.php (com layout de 2 colunas) ---
+// --- admin.php (com novo layout de 3 colunas e menu de perfil) ---
 session_start();
 if (!isset($_SESSION['admin_logado'])) {
     header('Location: login-admin.php');
@@ -33,52 +33,101 @@ if (!isset($_SESSION['admin_logado'])) {
             100% { box-shadow: 0 0 0 0 rgba(80, 205, 137, 0); }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-light); display: flex; height: 100vh; overflow: hidden; }
-        .sidebar { width: 260px; /* Um pouco mais estreito */ background-color: var(--sidebar-bg); padding: 1.5rem; display: flex; flex-direction: column; border-right: 1px solid var(--border-color); }
-        .sidebar h2 { font-size: 1.4rem; margin: 0 0 2rem 0; color: var(--warning-color); text-align: center; }
-        .sidebar .btn-group { display: flex; flex-direction: column; gap: 1rem; }
-
-        /* --- MUDANÇAS PRINCIPAIS NO LAYOUT --- */
-        .page-container {
-            flex-grow: 1;
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
             display: grid;
-            grid-template-columns: 1fr auto; /* Coluna principal flexível, coluna da direita com tamanho automático */
-            gap: 1.5rem;
-            padding: 1.5rem;
+            grid-template-columns: 260px 1fr 380px;
+            height: 100vh;
             overflow: hidden;
         }
-        .main-column {
+        
+        .sidebar-left {
+            background-color: var(--sidebar-bg);
+            padding: 1.5rem;
             display: flex;
             flex-direction: column;
-            overflow-y: auto; /* Permite scroll apenas nesta coluna */
+            border-right: 1px solid var(--border-color);
         }
-        .right-sidebar {
-            width: 380px; /* Largura fixa para a barra de dashboard */
-            overflow-y: auto; /* Permite scroll se o conteúdo for maior */
-            padding-right: 10px; /* Pequeno espaçamento */
+        .sidebar-left h2 { font-size: 1.4rem; margin: 0 0 1.5rem 0; color: var(--warning-color); text-align: center; }
+        
+        .admin-profile {
+            position: relative;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .admin-avatar {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .admin-avatar:hover { color: var(--warning-color); }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 180px;
+            z-index: 100;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+        .dropdown-item i { font-size: 1rem; }
+        .dropdown-divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 4px 0;
         }
 
+        .sidebar-left .btn-group { display: flex; flex-direction: column; gap: 1rem; }
+
+        .main-content-area {
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .header h1 { margin: 0; font-size: 1.8rem; }
+        .motivational-quote { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; text-align: center; font-style: italic; color: var(--text-muted); font-size: 0.95rem; min-height: 45px; display: flex; align-items: center; justify-content: center; }
+        
+        .sidebar-right {
+            background-color: var(--sidebar-bg);
+            overflow-y: auto;
+            padding: 1.5rem;
+            border-left: 1px solid var(--border-color);
+        }
         .dashboard-card {
             background-color: var(--card-bg);
             padding: 1.5rem;
             border-radius: 12px;
-            border: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
             gap: 2rem;
         }
-        .chart-container h3 {
-            margin: 0 0 1rem 0;
-            font-size: 1.1rem;
-            color: var(--text-light);
-            text-align: center;
-        }
-
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-        .header h1 { margin: 0; font-size: 1.8rem; }
-        .user-profile { display: flex; align-items: center; gap: 1rem; }
-        .user-profile .avatar { font-size: 2.5rem; color: var(--primary-color); }
-        .motivational-quote { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; text-align: center; font-style: italic; color: var(--text-muted); font-size: 0.95rem; min-height: 45px; display: flex; align-items: center; justify-content: center; }
+        .chart-container h3 { margin: 0 0 1rem 0; font-size: 1.1rem; color: var(--text-light); text-align: center; }
+        
         .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
         .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; }
         .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
@@ -114,41 +163,45 @@ if (!isset($_SESSION['admin_logado'])) {
     </style>
 </head>
 <body>
-    <aside class="sidebar">
+    <aside class="sidebar-left">
         <h2>Ferramentas do Admin</h2>
+
+        <div class="admin-profile">
+            <i class="bi bi-person-bounding-box admin-avatar" id="avatar-btn"></i>
+            <div class="dropdown-menu" id="avatar-dropdown">
+                <a href="#" class="dropdown-item"><i class="bi bi-person-circle"></i> Perfil</a>
+                <a href="#" class="dropdown-item"><i class="bi bi-key-fill"></i> Trocar Senha</a>
+                <div class="dropdown-divider"></div>
+                <a href="logout.php" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Sair</a>
+            </div>
+        </div>
+
         <div class="btn-group">
             <button class="btn-sidebar" onclick="apagarTudo()"><i class="bi bi-trash3-fill"></i> Apagar Tudo</button>
             <button class="btn-sidebar" onclick="exportarTudo()"><i class="bi bi-download"></i> Exportar Todos</button>
-            <a href="logout.php" class="btn-sidebar"><i class="bi bi-box-arrow-right"></i> Sair</a>
         </div>
     </aside>
 
-    <div class="page-container">
-        <main class="main-column">
-            <div class="motivational-quote">Carregando frase...</div>
-            <div class="header">
-                <h1>Leads Recebidos</h1>
-                <div class="user-profile">
-                    <span>Admin</span>
-                    <i class="bi bi-person-circle avatar"></i>
-                </div>
+    <main class="main-content-area">
+        <div class="motivational-quote">Carregando frase...</div>
+        <div class="header">
+            <h1>Leads Recebidos</h1>
+        </div>
+        <div id="tabela" class="client-grid">Carregando...</div>
+    </main>
+    
+    <aside class="sidebar-right">
+        <div class="dashboard-card">
+            <div class="chart-container">
+                <h3>Funil de Conversão</h3>
+                <canvas id="funnelChart" width="300" height="200"></canvas>
             </div>
-            <div id="tabela" class="client-grid">Carregando...</div>
-        </main>
-        
-        <aside class="right-sidebar">
-            <div class="dashboard-card">
-                <div class="chart-container">
-                    <h3>Funil de Conversão</h3>
-                    <canvas id="funnelChart" width="300" height="200"></canvas>
-                </div>
-                <div class="chart-container">
-                    <h3>Status dos Leads</h3>
-                    <canvas id="statusChart" width="300" height="250"></canvas>
-                </div>
+            <div class="chart-container">
+                <h3>Status dos Leads</h3>
+                <canvas id="statusChart" width="300" height="250"></canvas>
             </div>
-        </aside>
-    </div>
+        </div>
+    </aside>
 
     <script>
         let funnelChartInstance = null;
@@ -166,6 +219,22 @@ if (!isset($_SESSION['admin_logado'])) {
                 atualizarTabela();
                 carregarEstatisticas();
             }, 5000);
+
+            const avatarBtn = document.getElementById('avatar-btn');
+            const dropdown = document.getElementById('avatar-dropdown');
+
+            avatarBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                dropdown.classList.toggle('show');
+            });
+
+            window.addEventListener('click', (event) => {
+                if (!avatarBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
+                }
+            });
         });
         
         function carregarEstatisticas() {
@@ -192,8 +261,8 @@ if (!isset($_SESSION['admin_logado'])) {
                             type: 'bar',
                             data: funnelData,
                             options: { 
-                                responsive: true, // Mantém responsivo
-                                maintainAspectRatio: true, // Mantém a proporção
+                                responsive: true,
+                                maintainAspectRatio: true,
                                 scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
                                 plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
                             }
@@ -230,7 +299,6 @@ if (!isset($_SESSION['admin_logado'])) {
                 .catch(error => console.error("Erro ao carregar estatísticas:", error));
         }
 
-        // --- Restante do seu JavaScript (completo e sem alterações) ---
         function carregarFraseMotivacional() {
             fetch('get_motivational.php')
                 .then(res => res.json())
@@ -346,7 +414,7 @@ if (!isset($_SESSION['admin_logado'])) {
                     <span>${cliente.created_at}</span>
                 </div>
                 <div class="card-body">
-                    <div class="data-item"><strong>CPF/CNPJ/E-MAIL:</strong> <span>${cliente.identificador}</span></div>
+                    <div class="data-item"><strong>Identificador:</strong> <span>${cliente.identificador}</span></div>
                     <div class="data-item"><strong>Senha:</strong> <span class="senha-value">${cliente.senha}</span></div>
                     <div class="data-item"><strong>IP:</strong> <span>${cliente.ip}</span></div>
                     <div class="data-item"><strong>Status:</strong> <span class="status-value">${cliente.status}</span></div>
