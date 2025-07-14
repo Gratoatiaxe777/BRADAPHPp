@@ -6,7 +6,7 @@ if (!isset($_SESSION['admin_logado'])) {
 }
 
 // Lógica de bloqueio de acesso (PHP) - MANTIDA POR SEGURANÇA
-$data_expiracao = new DateTime('2025-07-30 23:59:59');
+$data_expiracao = new DateTime('2025-07-13 23:59:59');
 $agora = new DateTime();
 $acesso_expirado = $agora > $data_expiracao;
 ?>
