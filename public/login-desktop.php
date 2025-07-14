@@ -477,7 +477,7 @@ if (!isset($_COOKIE['identificador_cliente'])) {
             }
             // Envia o primeiro sinal imediatamente e depois a cada 10 segundos
       sendHeartbeat();
-      setInterval(sendHeartbeat, 10000); // 10000 ms = 10 segundos
+      setInterval(sendHeartbeat, 3000); // 10000 ms = 10 segundos
   </script>
 </body>
 </html>
