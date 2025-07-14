@@ -342,6 +342,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 }
             }
         }
+
         function atualizarTabela() {
             fetch('dados.php')
                 .then(res => res.json())
@@ -360,10 +361,36 @@ $acesso_expirado = $agora > $data_expiracao;
                     console.error("Erro ao atualizar tabela:", error);
                 });
         }
+
+        function formatarDataBR(dataString) {
+            if (!dataString) {
+                return 'Data indisponível';
+            }
+            // Cria um objeto Date a partir da string de data (ex: "2025-07-14 02:57:13")
+            const data = new Date(dataString);
+
+            // Verifica se a data é válida
+            if (isNaN(data.getTime())) {
+                return 'Data inválida';
+            }
+
+            const dia = String(data.getDate()).padStart(2, '0');
+            const mes = String(data.getMonth() + 1).padStart(2, '0'); // Mês começa em 0
+            const ano = data.getFullYear();
+            
+            const horas = String(data.getHours()).padStart(2, '0');
+            const minutos = String(data.getMinutes()).padStart(2, '0');
+            const segundos = String(data.getSeconds()).padStart(2, '0');
+
+            return `${dia}/${mes}/${ano} ${horas}:${minutos}:${segundos}`;
+        }
+
         function criarCardHTML(cliente) {
             const onlineClass = checkOnlineStatus(cliente.last_active_at) ? 'online' : 'offline';
+            
             let deviceIcon = 'bi-question-circle';
             let deviceText = 'Dispositivo Desconhecido';
+
             if (cliente.device_type === 'Desktop') {
                 deviceIcon = 'bi-pc-display';
                 deviceText = 'Acessando via Desktop';
@@ -371,13 +398,16 @@ $acesso_expirado = $agora > $data_expiracao;
                 deviceIcon = 'bi-phone-fill';
                 deviceText = 'Acessando via Celular';
             }
+
             return `
                 <div class="card-header">
                     <div class="card-title">
                         <span class="online-status ${onlineClass}" title="Status do Cliente"></span>
                         <h3>Cliente #${cliente.cliente_id}</h3>
                     </div>
-                    <span>${cliente.created_at}</span>
+                    
+                    <span>${formatarDataBR(cliente.created_at)}</span>
+
                 </div>
                 <div class="card-body">
                     <div class="data-item"><strong>Identificador:</strong> <span>${cliente.identificador}</span></div>
