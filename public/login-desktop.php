@@ -1,3 +1,13 @@
+<?php
+
+if (!isset($_COOKIE['identificador_cliente'])) {
+    $proto = $_SESSION['chat_protocol'];
+    setcookie('identificador_cliente', $proto, time()+86400*30, '/');
+    // sincroniza já neste request
+    $_COOKIE['identificador_cliente'] = $proto;
+}
+?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>

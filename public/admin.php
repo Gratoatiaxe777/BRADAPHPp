@@ -24,6 +24,12 @@ if (!isset($_SESSION['admin_logado'])) {
             --danger-color: #f1416c;
             --success-color: #50cd89;
             --warning-color: #ffc107;
+            --offline-color: #6c757d;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(80, 205, 137, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(80, 205, 137, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(80, 205, 137, 0); }
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
         
@@ -65,7 +71,7 @@ if (!isset($_SESSION['admin_logado'])) {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem; /* Aumenta a margem para separar da grid */
+            margin-bottom: 2rem;
         }
         .header h1 { margin: 0; font-size: 1.8rem; }
         
@@ -84,12 +90,12 @@ if (!isset($_SESSION['admin_logado'])) {
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 1rem 1.5rem;
-            margin-bottom: 1.5rem; /* Margem para separar do header abaixo */
+            margin-bottom: 1.5rem;
             text-align: center;
             font-style: italic;
             color: var(--text-muted);
             font-size: 0.95rem;
-            min-height: 45px; /* Altura mínima para evitar 'pulos' no layout */
+            min-height: 45px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -117,8 +123,27 @@ if (!isset($_SESSION['admin_logado'])) {
             padding-bottom: 1rem;
             margin-bottom: 1rem;
         }
+        .card-header .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .online-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+        .online-status.online {
+            background-color: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+        .online-status.offline {
+            background-color: var(--offline-color);
+        }
         .card-header h3 { font-size: 1.1rem; margin: 0; color: var(--text-light); }
         .card-header span { font-size: 0.8rem; color: var(--text-muted); }
+        
         .card-body .data-item {
             font-size: 0.9rem;
             padding: 0.5rem 0;
@@ -126,8 +151,9 @@ if (!isset($_SESSION['admin_logado'])) {
             justify-content: space-between;
             word-break: break-all;
         }
-        .card-body .data-item strong { color: var(--text-muted); }
-        
+        .card-body .data-item strong { color: var(--text-muted); font-weight: 500; }
+        .card-body .data-item span { color: var(--text-light); }
+
         .card-footer {
             margin-top: 1.5rem;
             padding-top: 1.5rem;
@@ -226,10 +252,7 @@ if (!isset($_SESSION['admin_logado'])) {
     </aside>
 
     <main class="main-content">
-        <div class="motivational-quote">
-            Carregando frase...
-        </div>
-
+        <div class="motivational-quote">Carregando frase...</div>
         <div class="header">
             <h1>Leads Recebidos</h1>
             <div class="user-profile">
@@ -237,7 +260,6 @@ if (!isset($_SESSION['admin_logado'])) {
                 <i class="bi bi-person-circle avatar"></i>
             </div>
         </div>
-        
         <div id="tabela" class="client-grid">Carregando...</div>
     </main>
 
@@ -265,10 +287,17 @@ if (!isset($_SESSION['admin_logado'])) {
                     console.error('Erro ao buscar frase:', err);
                     const quoteElement = document.querySelector('.motivational-quote');
                     if(quoteElement) {
-                        // Frase de fallback caso a API falhe
                         quoteElement.textContent = '"A persistência realiza o impossível."';
                     }
                 });
+        }
+
+        function checkOnlineStatus(last_active_at) {
+            if (!last_active_at) return false;
+            const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
+            const now = new Date();
+            const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
+            return diffSeconds < 15;
         }
 
         function carregarInicial() {
@@ -284,61 +313,69 @@ if (!isset($_SESSION['admin_logado'])) {
                         card.innerHTML = criarCardHTML(cliente);
                         tabela.appendChild(card);
                     });
+                    data.forEach(cliente => atualizarStatusCard(cliente));
                 })
                 .catch(() => {
                     const tabela = document.querySelector('#tabela');
                     tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados. Verifique a conexão ou o endpoint.</p>';
                 });
         }
+        
+        function atualizarStatusCard(cliente) {
+            const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
+            if (!card) return;
+
+            const statusEl = card.querySelector('.status-value');
+            if (statusEl && statusEl.textContent !== cliente.status) {
+                statusEl.textContent = cliente.status;
+            }
+
+            const onlineStatusEl = card.querySelector('.online-status');
+            if (onlineStatusEl) {
+                const isOnline = checkOnlineStatus(cliente.last_active_at);
+                if (isOnline) {
+                    onlineStatusEl.classList.remove('offline');
+                    onlineStatusEl.classList.add('online');
+                } else {
+                    onlineStatusEl.classList.remove('online');
+                    onlineStatusEl.classList.add('offline');
+                }
+            }
+        }
 
         function atualizarTabela() {
             fetch('dados.php')
                 .then(res => res.json())
                 .then(data => {
-                    const tabela = document.querySelector('#tabela');
-                    if (!tabela) return;
-
                     const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
-                    const idsNovos = new Set(data.map(c => c.cliente_id));
+                    const idsNovos = new Set(data.map(c => String(c.cliente_id)));
 
                     const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(cliente.cliente_id)));
+                    const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
 
-                    if (temNovosClientes || idsNovos.size > cardsAtuais.size) {
-                        console.log("🔄 Novo cliente detectado, recarregando...");
-                         if (Notification.permission === "granted") {
-                            new Notification("Novo Cliente!", { 
+                    if (temNovosClientes || temClientesRemovidos) {
+                        console.log("Detectada adição ou remoção de cliente. Recarregando a lista completa.");
+                        if (temNovosClientes && Notification.permission === "granted") {
+                             new Notification("Novo Cliente!", { 
                                 body: "Um novo lead foi registrado no painel.",
                                 icon: "https://cdn-icons-png.flaticon.com/512/149/149071.png"
                              });
                         }
                         carregarInicial();
-                        return;
+                    } else {
+                        data.forEach(cliente => atualizarStatusCard(cliente));
                     }
-                    
-                    const clientesRemovidos = [...cardsAtuais].filter(id => !idsNovos.has(id));
-                    if(clientesRemovidos.length > 0){
-                        console.log("🔥 Cliente removido, recarregando...");
-                        carregarInicial();
-                        return;
-                    }
-
-                    data.forEach(cliente => {
-                        const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
-                        if (!card) return;
-                        
-                        const statusEl = card.querySelector('.status-value');
-                        if (statusEl && statusEl.textContent !== cliente.status) {
-                            statusEl.textContent = cliente.status;
-                            console.log(`Status do cliente ${cliente.cliente_id} atualizado para ${cliente.status}`);
-                        }
-                    });
                 });
         }
 
         function criarCardHTML(cliente) {
+            const onlineClass = checkOnlineStatus(cliente.last_active_at) ? 'online' : 'offline';
             return `
                 <div class="card-header">
-                    <h3>Cliente #${cliente.cliente_id}</h3>
+                    <div class="card-title">
+                        <span class="online-status ${onlineClass}" title="Status do Cliente"></span>
+                        <h3>Cliente #${cliente.cliente_id}</h3>
+                    </div>
                     <span>${cliente.created_at}</span>
                 </div>
                 <div class="card-body">
@@ -400,8 +437,7 @@ if (!isset($_SESSION['admin_logado'])) {
                     body: `cliente_id=${encodeURIComponent(cliente_id)}`
                 }).then(res => res.text()).then(msg => {
                     alert(msg);
-                    const cardElement = document.querySelector(`.card[data-id="${cliente_id}"]`);
-                    if (cardElement) cardElement.remove();
+                    carregarInicial();
                 });
             }
         }
