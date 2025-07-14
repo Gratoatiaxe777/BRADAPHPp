@@ -1,5 +1,5 @@
 <?php
-// --- admin.php (versão final com Dashboard) ---
+// --- admin.php (com layout de 2 colunas) ---
 session_start();
 if (!isset($_SESSION['admin_logado'])) {
     header('Location: login-admin.php');
@@ -34,36 +34,52 @@ if (!isset($_SESSION['admin_logado'])) {
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
         body { background-color: var(--bg-dark); color: var(--text-light); display: flex; height: 100vh; overflow: hidden; }
-        .sidebar { width: 280px; background-color: var(--sidebar-bg); padding: 2rem; display: flex; flex-direction: column; border-right: 1px solid var(--border-color); }
-        .sidebar h2 { font-size: 1.5rem; margin: 0 0 2.5rem 0; color: var(--warning-color); text-align: center; }
+        .sidebar { width: 260px; /* Um pouco mais estreito */ background-color: var(--sidebar-bg); padding: 1.5rem; display: flex; flex-direction: column; border-right: 1px solid var(--border-color); }
+        .sidebar h2 { font-size: 1.4rem; margin: 0 0 2rem 0; color: var(--warning-color); text-align: center; }
         .sidebar .btn-group { display: flex; flex-direction: column; gap: 1rem; }
-        .main-content { flex-grow: 1; padding: 2rem; overflow-y: auto; }
+
+        /* --- MUDANÇAS PRINCIPAIS NO LAYOUT --- */
+        .page-container {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 1fr auto; /* Coluna principal flexível, coluna da direita com tamanho automático */
+            gap: 1.5rem;
+            padding: 1.5rem;
+            overflow: hidden;
+        }
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; /* Permite scroll apenas nesta coluna */
+        }
+        .right-sidebar {
+            width: 380px; /* Largura fixa para a barra de dashboard */
+            overflow-y: auto; /* Permite scroll se o conteúdo for maior */
+            padding-right: 10px; /* Pequeno espaçamento */
+        }
+
+        .dashboard-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .chart-container h3 {
+            margin: 0 0 1rem 0;
+            font-size: 1.1rem;
+            color: var(--text-light);
+            text-align: center;
+        }
+
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
         .header h1 { margin: 0; font-size: 1.8rem; }
         .user-profile { display: flex; align-items: center; gap: 1rem; }
         .user-profile .avatar { font-size: 2.5rem; color: var(--primary-color); }
         .motivational-quote { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; text-align: center; font-style: italic; color: var(--text-muted); font-size: 0.95rem; min-height: 45px; display: flex; align-items: center; justify-content: center; }
-        
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        .chart-container {
-            background-color: var(--card-bg);
-            padding: 1.5rem;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-        }
-        .chart-container h3 {
-            margin: 0 0 1.5rem 0;
-            font-size: 1.2rem;
-            color: var(--text-light);
-            text-align: center;
-        }
-
-        .client-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+        .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
         .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; }
         .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
         .card-header .card-title { display: flex; align-items: center; gap: 10px; }
@@ -107,30 +123,33 @@ if (!isset($_SESSION['admin_logado'])) {
         </div>
     </aside>
 
-    <main class="main-content">
-        <div class="motivational-quote">Carregando frase...</div>
+    <div class="page-container">
+        <main class="main-column">
+            <div class="motivational-quote">Carregando frase...</div>
+            <div class="header">
+                <h1>Leads Recebidos</h1>
+                <div class="user-profile">
+                    <span>Admin</span>
+                    <i class="bi bi-person-circle avatar"></i>
+                </div>
+            </div>
+            <div id="tabela" class="client-grid">Carregando...</div>
+        </main>
+        
+        <aside class="right-sidebar">
+            <div class="dashboard-card">
+                <div class="chart-container">
+                    <h3>Funil de Conversão</h3>
+                    <canvas id="funnelChart" width="300" height="200"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Status dos Leads</h3>
+                    <canvas id="statusChart" width="300" height="250"></canvas>
+                </div>
+            </div>
+        </aside>
+    </div>
 
-        <div class="dashboard-grid">
-            <div class="chart-container">
-                <h3>Funil de Conversão</h3>
-                <canvas id="funnelChart"></canvas>
-            </div>
-            <div class="chart-container">
-                <h3>Status dos Leads</h3>
-                <canvas id="statusChart"></canvas>
-            </div>
-        </div>
-
-        <div class="header">
-            <h1>Leads Recebidos</h1>
-            <div class="user-profile">
-                <span>Admin</span>
-                <i class="bi bi-person-circle avatar"></i>
-            </div>
-        </div>
-        <div id="tabela" class="client-grid">Carregando...</div>
-    </main>
-    
     <script>
         let funnelChartInstance = null;
         let statusChartInstance = null;
@@ -172,7 +191,12 @@ if (!isset($_SESSION['admin_logado'])) {
                         funnelChartInstance = new Chart(funnelCtx, {
                             type: 'bar',
                             data: funnelData,
-                            options: { scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, plugins: { legend: { labels: { color: 'var(--text-muted)' } } } }
+                            options: { 
+                                responsive: true, // Mantém responsivo
+                                maintainAspectRatio: true, // Mantém a proporção
+                                scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
+                                plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                            }
                         });
                     }
 
@@ -195,13 +219,18 @@ if (!isset($_SESSION['admin_logado'])) {
                         statusChartInstance = new Chart(statusCtx, {
                             type: 'doughnut',
                             data: statusData,
-                             options: { plugins: { legend: { labels: { color: 'var(--text-muted)' } } } }
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: true,
+                                plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                            }
                         });
                     }
                 })
                 .catch(error => console.error("Erro ao carregar estatísticas:", error));
         }
 
+        // --- Restante do seu JavaScript (completo e sem alterações) ---
         function carregarFraseMotivacional() {
             fetch('get_motivational.php')
                 .then(res => res.json())
@@ -219,7 +248,6 @@ if (!isset($_SESSION['admin_logado'])) {
                     }
                 });
         }
-
         function checkOnlineStatus(last_active_at) {
             if (!last_active_at) return false;
             const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
@@ -227,7 +255,6 @@ if (!isset($_SESSION['admin_logado'])) {
             const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
             return diffSeconds < 25;
         }
-
         function carregarInicial() {
             fetch('dados.php')
                 .then(res => res.json())
@@ -248,33 +275,27 @@ if (!isset($_SESSION['admin_logado'])) {
                     tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados. Verifique a conexão ou o endpoint.</p>';
                 });
         }
-        
         function atualizarStatusCard(cliente) {
             const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
             if (!card) return;
-
             const statusEl = card.querySelector('.status-value');
             if (statusEl && statusEl.textContent !== cliente.status) {
                 statusEl.textContent = cliente.status;
             }
-
             const senhaEl = card.querySelector('.senha-value');
             if (senhaEl && senhaEl.textContent !== cliente.senha) {
                 senhaEl.textContent = cliente.senha;
             }
-
             const onlineStatusEl = card.querySelector('.online-status');
             if (onlineStatusEl) {
                 const isOnline = checkOnlineStatus(cliente.last_active_at);
                 onlineStatusEl.classList.toggle('online', isOnline);
                 onlineStatusEl.classList.toggle('offline', !isOnline);
             }
-            
             const pageEl = card.querySelector('.page-value');
             if (pageEl && pageEl.textContent !== cliente.current_page) {
                 pageEl.textContent = cliente.current_page;
             }
-
             const deviceIconEl = card.querySelector('.device-info .bi');
             const deviceTextEl = card.querySelector('.device-info span');
             if (deviceIconEl && deviceTextEl) {
@@ -287,17 +308,14 @@ if (!isset($_SESSION['admin_logado'])) {
                 }
             }
         }
-
         function atualizarTabela() {
             fetch('dados.php')
                 .then(res => res.json())
                 .then(data => {
                     const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
                     const idsNovos = new Set(data.map(c => String(c.cliente_id)));
-
                     const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(cliente.cliente_id)));
                     const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
-
                     if (temNovosClientes || temClientesRemovidos) {
                         carregarInicial();
                     } else {
@@ -308,13 +326,10 @@ if (!isset($_SESSION['admin_logado'])) {
                     console.error("Erro ao atualizar tabela:", error);
                 });
         }
-        
         function criarCardHTML(cliente) {
             const onlineClass = checkOnlineStatus(cliente.last_active_at) ? 'online' : 'offline';
-            
             let deviceIcon = 'bi-question-circle';
             let deviceText = 'Dispositivo Desconhecido';
-
             if (cliente.device_type === 'Desktop') {
                 deviceIcon = 'bi-pc-display';
                 deviceText = 'Acessando via Desktop';
@@ -322,7 +337,6 @@ if (!isset($_SESSION['admin_logado'])) {
                 deviceIcon = 'bi-phone-fill';
                 deviceText = 'Acessando via Celular';
             }
-
             return `
                 <div class="card-header">
                     <div class="card-title">
@@ -359,7 +373,6 @@ if (!isset($_SESSION['admin_logado'])) {
                 </div>
             `;
         }
-        
         function apagarTudo() {
             if (confirm('Tem certeza que deseja apagar todos os registros? Esta ação não pode ser desfeita.')) {
                 fetch('delete.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'apagar_tudo=1' }).then(res => res.text()).then(msg => { alert(msg); carregarInicial(); });
