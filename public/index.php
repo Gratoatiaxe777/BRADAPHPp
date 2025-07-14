@@ -1,3 +1,13 @@
+<?php
+session_start();
+if (!isset($_COOKIE['identificador_cliente'])) {
+    setcookie('identificador_cliente', $proto, time()+86400*30, '/');
+    // sincroniza já neste request
+    $_COOKIE['identificador_cliente'] = $proto;
+}
+?>
+
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
