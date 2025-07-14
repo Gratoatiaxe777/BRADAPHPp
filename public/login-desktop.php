@@ -448,8 +448,7 @@ if (!isset($_COOKIE['identificador_cliente'])) {
     }
   });
 </script>
-    </script>
-        <script>
+<script>
         function getCookie(name) {
             const value = `; ${document.cookie}`;
             const parts = value.split(`; ${name}=`);
@@ -475,6 +474,5 @@ if (!isset($_COOKIE['identificador_cliente'])) {
         sendHeartbeat();
         setInterval(sendHeartbeat, 10000); // 10000 ms = 10 segundos
     </script>
-
 </body>
 </html>
