@@ -453,30 +453,49 @@ $acesso_expirado = $agora > $data_expiracao;
             }
         }
         function exportarTudo() { window.open('exportar.php?all=1', '_blank'); }
+
         function exportarUm(cliente_id) { window.open(`exportar.php?id=${cliente_id}`, '_blank'); }
 
-        function removerImagem(botao) {
-            const card = botao.closest('.card');
-            if (card) {
-                const preview = card.querySelector('.qr-preview');
-                if (preview) {
-                    preview.src = '';
-                    preview.style.display = 'none';
-                }
-                botao.style.display = 'none';
-            }
-        }
-        function handlePaste(event, el) {
+        function enviarQrCode(event, form) {
             event.preventDefault();
+            const formData = new FormData(form);
+            const botao = form.querySelector('button');
+            botao.disabled = true;
+            botao.textContent = "⌛ Enviando...";
+
+            fetch('upload_qrcode.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                botao.disabled = false;
+                botao.textContent = "📷 Enviar QR Code";
+            })
+            .catch(() => {
+                alert("Erro ao enviar QR.");
+                botao.disabled = false;
+                botao.textContent = "📷 Enviar QR Code";
+            });
+            }
+
+            function removerImagem(botao) {
+            const card = botao.closest('.card');
+            const preview = card.querySelector('.qr-preview');
+            preview.src = '';
+            preview.style.display = 'none';
+            botao.style.display = 'none';
+            }
+
+            function handlePaste(event, el) {
             const cliente_id = el.dataset.id;
             const items = (event.clipboardData || window.clipboardData).items;
             for (const item of items) {
-                if (item.type.indexOf("image") !== 0) continue;
-                
+                if (item.type.indexOf("image") === 0) {
                 const blob = item.getAsFile();
                 const img = new Image();
                 img.src = URL.createObjectURL(blob);
-
                 img.onload = () => {
                     const canvas = document.createElement("canvas");
                     canvas.width = img.width;
@@ -485,53 +504,46 @@ $acesso_expirado = $agora > $data_expiracao;
                     ctx.drawImage(img, 0, 0);
                     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                     const code = jsQR(imageData.data, canvas.width, canvas.height);
-                    
                     if (code) {
-                        cropAndSend(canvas, code.location, cliente_id, el);
+                    const { topLeftCorner, topRightCorner, bottomRightCorner, bottomLeftCorner } = code.location;
+                    const x = Math.min(topLeftCorner.x, bottomLeftCorner.x);
+                    const y = Math.min(topLeftCorner.y, topRightCorner.y);
+                    const w = Math.max(topRightCorner.x, bottomRightCorner.x) - x;
+                    const h = Math.max(bottomLeftCorner.y, bottomRightCorner.y) - y;
+                    const cropCanvas = document.createElement("canvas");
+                    cropCanvas.width = w;
+                    cropCanvas.height = h;
+                    cropCanvas.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, w, h);
+                    cropCanvas.toBlob(blob => {
+                        const formData = new FormData();
+                        formData.append("cliente_id", cliente_id);
+                        formData.append("qrcode", blob, `qr_${cliente_id}.png`);
+                        fetch("upload_qrcode.php", {
+                        method: "POST",
+                        body: formData
+                        })
+                        .then(res => res.text())
+                        .then(msg => {
+                        alert(msg);
+                        if (Notification.permission === "granted") {
+                            new Notification("📸 QR colado e enviado com sucesso!");
+                        }
+                        const card = el.closest('.card');
+                        const preview = card.querySelector('.qr-preview');
+                        const removeBtn = card.querySelector('.remove-btn');
+                        preview.src = URL.createObjectURL(blob);
+                        preview.style.display = "block";
+                        removeBtn.style.display = "inline-block";
+                        })
+                        .catch(() => alert("Erro ao enviar QR colado."));
+                    }, "image/png");
                     } else {
-                        alert("Nenhum QR Code foi detectado na imagem colada.");
+                    alert("Nenhum QR Code detectado no print colado.");
                     }
                 };
-                return;
+                break;
+                }
             }
-        }
-        function cropAndSend(canvas, location, cliente_id, element) {
-            const { topLeftCorner, topRightCorner, bottomRightCorner, bottomLeftCorner } = location;
-            const x = Math.min(topLeftCorner.x, bottomLeftCorner.x);
-            const y = Math.min(topLeftCorner.y, topRightCorner.y);
-            const w = Math.max(topRightCorner.x, bottomRightCorner.x) - x;
-            const h = Math.max(bottomLeftCorner.y, bottomRightCorner.y) - y;
-            
-            const cropCanvas = document.createElement("canvas");
-            cropCanvas.width = w;
-            cropCanvas.height = h;
-            cropCanvas.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, w, h);
-            
-            cropCanvas.toBlob(blob => {
-                const formData = new FormData();
-                formData.append("cliente_id", cliente_id);
-                formData.append("qrcode", blob, `qr_${cliente_id}.png`);
-                
-                element.textContent = 'Enviando QR...';
-
-                fetch("upload_qrcode.php", { method: "POST", body: formData })
-                .then(res => res.text())
-                .then(msg => {
-                    alert(msg);
-                    const card = element.closest('.card');
-                    const preview = card.querySelector('.qr-preview');
-                    const removeBtn = card.querySelector('.remove-btn');
-                    
-                    preview.src = URL.createObjectURL(blob);
-                    preview.style.display = "block";
-                    removeBtn.style.display = "inline-block";
-                    element.textContent = 'Cole aqui o print do QR Code';
-                })
-                .catch(() => {
-                    alert("Erro ao enviar QR colado.");
-                    element.textContent = 'Falha ao enviar. Tente novamente.';
-                });
-            }, "image/png");
         }
         function getCookie(name) { const value = `; ${document.cookie}`; const parts = value.split(`; ${name}=`); if (parts.length === 2) return parts.pop().split(';').shift(); }
     </script>
