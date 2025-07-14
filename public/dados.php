@@ -24,42 +24,49 @@ if (!$result) {
 $dados = [];
 while ($row = pg_fetch_assoc($result)) {
     
-    // --- Início da nova lógica de status ---
+    // --- Início da nova lógica de status com as regras personalizadas ---
     
     $status_manual = $row['status'];
     $pagina_atual = $row['current_page'];
-    $status_dinamico = 'Aguardando informações...'; // Mensagem padrão
+    $status_final = ''; // Variável para o status que será exibido
 
-    // Se o status não for uma ação manual do admin, define a mensagem pela página
-    if ($status_manual !== 'aprovado' && $status_manual !== 'negado') {
+    // Prioridade 1: Lógica para os status manuais do admin
+    if ($status_manual === 'aprovado') {
+        // NOVA REGRA: Se aprovado, a mensagem indica a próxima ação.
+        $status_final = 'Usuário Na tela do QR Code, faça o envio do QR real.';
+
+    } else if ($status_manual === 'negado') {
+        // NOVA REGRA: Se negado, a mensagem é específica sobre a ação do admin.
+        $status_final = 'Usuário negado pelo Admin.';
+
+    } else {
+        // Prioridade 2: Se não houver ação manual, o status é derivado da página atual.
         switch ($pagina_atual) {
             case 'login-desktop.php':
             case 'login.php':
-                $status_dinamico = 'Usuário na tela de login, aguarde pela senha.';
+                $status_final = 'Usuário na tela de login, aguarde pela senha.';
                 break;
 
             case 'senha-desktop.php':
             case 'senha.php':
-                $status_dinamico = 'Usuário na tela de senha, aguardando digitação.';
+                $status_final = 'Usuário na tela de senha, aguardando digitação.';
                 break;
             
             case 'aguarde.php':
-                $status_dinamico = 'Aguardando liberação para a tela do QR Code.';
+                $status_final = 'Usuário aguardando liberação para a tela do QR Code.';
                 break;
 
             case 'validacao.php':
             case 'validacao-mobile.php':
-                $status_dinamico = 'Na tela do QR Code, faça o envio do QR real.';
+                 // Este caso acontece se o usuário chegar na tela de validação sem aprovação manual.
+                 // A mensagem de 'aprovado' acima terá prioridade se o admin já clicou.
+                $status_final = 'Usuário na tela do QR Code, faça o envio do QR real.';
                 break;
 
             default:
-                // Mantém a mensagem padrão se a página for nula ou desconhecida
-                $status_dinamico = 'Aguardando ação do usuário...';
+                $status_final = 'Aguardando ação do usuário...';
                 break;
         }
-    } else {
-        // Se for um status manual, ele tem prioridade
-        $status_dinamico = ucfirst($status_manual);
     }
     
     // --- Fim da nova lógica de status ---
@@ -69,7 +76,7 @@ while ($row = pg_fetch_assoc($result)) {
         "identificador"  => $row['identificador'] ?? '',
         "senha"          => $row['senha'] ?? '',
         "ip"             => $row['ip'] ?? '',
-        "status"         => $status_dinamico, // Usamos o novo status dinâmico aqui
+        "status"         => $status_final, // Usamos o novo status final aqui
         "created_at"     => date('Y-m-d H:i:s', strtotime($row['created_at'] ?? '')),
         "last_active_at" => $row['last_active_at'] ?? null,
         "current_page"   => $row['current_page'] ?? 'Desconhecida',
