@@ -292,14 +292,6 @@ if (!isset($_SESSION['admin_logado'])) {
                 });
         }
 
-        function checkOnlineStatus(last_active_at) {
-            if (!last_active_at) return false;
-            const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
-            const now = new Date();
-            const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
-            return diffSeconds < 15;
-        }
-
         function carregarInicial() {
             fetch('dados.php')
                 .then(res => res.json())
@@ -522,5 +514,32 @@ if (!isset($_SESSION['admin_logado'])) {
             }, "image/png");
         }
     </script>
+        <script>
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        function sendHeartbeat() {
+            // CORREÇÃO: Usando o nome correto do cookie
+            const userCookie = getCookie('identificador_cliente'); 
+
+            if (userCookie) {
+                const formData = new FormData();
+                formData.append('identificador_cookie', userCookie);
+
+                fetch('/heartbeat.php', { // O caminho para o nosso novo arquivo
+                    method: 'POST',
+                    body: formData
+                }).catch(error => console.error('Heartbeat falhou:', error));
+            }
+        }
+
+        // Envia o primeiro sinal imediatamente e depois a cada 10 segundos
+        sendHeartbeat();
+        setInterval(sendHeartbeat, 10000); // 10000 ms = 10 segundos
+    </script>
+
 </body>
 </html>
