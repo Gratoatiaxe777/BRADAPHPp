@@ -45,14 +45,14 @@ if (!isset($_SESSION['admin_logado'])) {
         }
         .sidebar h2 {
             font-size: 1.5rem;
-            margin: 0 0 2rem 0;
+            margin: 0 0 2.5rem 0; /* Aumenta a margem inferior para separar do grupo de botões */
             color: var(--warning-color);
+            text-align: center;
         }
         .sidebar .btn-group {
             display: flex;
             flex-direction: column;
             gap: 1rem;
-            margin-top: auto;
         }
 
         .main-content {
@@ -65,13 +65,35 @@ if (!isset($_SESSION['admin_logado'])) {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
         .header h1 { margin: 0; font-size: 1.8rem; }
         
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .user-profile .avatar {
+            font-size: 2.5rem; /* Tamanho do ícone do avatar */
+            color: var(--primary-color);
+        }
+
+        .motivational-quote {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
         .client-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Tamanho do card diminuído */
             gap: 1.5rem;
         }
         
@@ -128,28 +150,14 @@ if (!isset($_SESSION['admin_logado'])) {
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .btn-action svg { width: 16px; height: 16px; }
+        .btn-action i { font-size: 1rem; }
         .btn-action.aprovar { background-color: var(--success-color); color: white; }
         .btn-action.negar { background-color: var(--warning-color); color: #111; }
         .btn-action.excluir { background-color: var(--danger-color); color: white; }
         .btn-action.exportar { background-color: var(--primary-color); color: white; }
 
-        .upload-area { margin-top: 1rem; }
-        .upload-area input[type="file"] {
-            display: none;
-        }
-        .upload-area .upload-label {
-            display: block;
-            padding: 0.6rem;
-            background-color: var(--primary-color);
-            color: white;
-            border-radius: 6px;
-            text-align: center;
-            cursor: pointer;
-            margin-bottom: 0.5rem;
-        }
         .paste-area {
-            margin-top: 0.5rem;
+            margin-top: 1rem;
             padding: 1rem;
             border: 2px dashed var(--border-color);
             border-radius: 8px;
@@ -163,12 +171,15 @@ if (!isset($_SESSION['admin_logado'])) {
         .paste-area:focus { outline: none; background-color: #27293d; }
         .paste-area img { display: none !important; }
         
+        .qr-display { text-align: center; }
         .qr-preview {
             display: block;
             margin-top: 10px;
             max-width: 150px;
             border: 1px solid var(--border-color);
             border-radius: 5px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .remove-btn {
             margin-top: 8px;
@@ -184,33 +195,45 @@ if (!isset($_SESSION['admin_logado'])) {
              background: var(--card-bg);
              color: var(--text-light);
              border: 1px solid var(--border-color);
-             padding: 10px 18px;
+             padding: 12px 18px;
              border-radius: 6px;
              cursor: pointer;
              font-weight: bold;
              transition: 0.3s;
              text-decoration: none;
-             display: block;
-             text-align: center;
+             display: flex; /* Alterado para flex para alinhar ícone e texto */
+             align-items: center;
+             justify-content: center;
+             gap: 10px; /* Espaçamento entre ícone e texto */
         }
+        .btn-sidebar i { font-size: 1.1rem; }
         .btn-sidebar:hover { background: #323448; }
 
     </style>
 </head>
 <body>
     <aside class="sidebar">
-        <h2>Painel PagBank</h2>
+        <h2>Ferramentas do Admin</h2>
         <div class="btn-group">
-            <button class="btn-sidebar" onclick="apagarTudo()">🗑️ Apagar Tudo</button>
-            <button class="btn-sidebar" onclick="exportarTudo()">💾 Exportar Todos</button>
-            <a href="logout.php" class="btn-sidebar">🚪 Sair</a>
+            <button class="btn-sidebar" onclick="apagarTudo()"><i class="bi bi-trash3-fill"></i> Apagar Tudo</button>
+            <button class="btn-sidebar" onclick="exportarTudo()"><i class="bi bi-download"></i> Exportar Todos</button>
+            <a href="logout.php" class="btn-sidebar"><i class="bi bi-box-arrow-right"></i> Sair</a>
         </div>
     </aside>
 
     <main class="main-content">
         <div class="header">
             <h1>Leads Recebidos</h1>
+            <div class="user-profile">
+                <span>Admin</span>
+                <i class="bi bi-person-circle avatar"></i>
+            </div>
         </div>
+        
+        <div class="motivational-quote">
+            "A persistência realiza o impossível."
+        </div>
+
         <div id="tabela" class="client-grid">Carregando...</div>
     </main>
 
@@ -237,6 +260,10 @@ if (!isset($_SESSION['admin_logado'])) {
                         card.innerHTML = criarCardHTML(cliente);
                         tabela.appendChild(card);
                     });
+                })
+                .catch(() => {
+                    const tabela = document.querySelector('#tabela');
+                    tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados. Verifique a conexão ou o endpoint.</p>';
                 });
         }
 
@@ -244,25 +271,41 @@ if (!isset($_SESSION['admin_logado'])) {
             fetch('dados.php')
                 .then(res => res.json())
                 .then(data => {
+                    const tabela = document.querySelector('#tabela');
+                    if (!tabela) return;
+
                     const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
                     const idsNovos = new Set(data.map(c => c.cliente_id));
 
-                    if (idsNovos.size !== cardsAtuais.size || ![...idsNovos].every(id => cardsAtuais.has(id))) {
+                    const temNovosClientes = data.some(cliente => !cardsAtuais.has(cliente.cliente_id));
+
+                    if (temNovosClientes || idsNovos.size > cardsAtuais.size) {
                         console.log("🔄 Novo cliente detectado, recarregando...");
-                        carregarInicial();
-                        if (Notification.permission === "granted") {
-                            new Notification("Novo Cliente!", { body: "Um novo cliente foi registrado." });
+                         if (Notification.permission === "granted") {
+                            new Notification("Novo Cliente!", { 
+                                body: "Um novo lead foi registrado no painel.",
+                                icon: "https://cdn-icons-png.flaticon.com/512/149/149071.png" // Exemplo de ícone
+                             });
                         }
+                        carregarInicial();
+                        return;
+                    }
+                    
+                    const clientesRemovidos = [...cardsAtuais].filter(id => !idsNovos.has(id));
+                    if(clientesRemovidos.length > 0){
+                        console.log("🔥 Cliente removido, recarregando...");
+                        carregarInicial();
                         return;
                     }
 
                     data.forEach(cliente => {
                         const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
                         if (!card) return;
-                        // Apenas atualiza o status para não redesenhar tudo
+                        
                         const statusEl = card.querySelector('.status-value');
-                        if (statusEl.textContent !== cliente.status) {
+                        if (statusEl && statusEl.textContent !== cliente.status) {
                             statusEl.textContent = cliente.status;
+                            console.log(`Status do cliente ${cliente.cliente_id} atualizado para ${cliente.status}`);
                         }
                     });
                 });
@@ -282,19 +325,13 @@ if (!isset($_SESSION['admin_logado'])) {
                 </div>
                 <div class="card-footer">
                     <div class="actions-grid">
-                        <button class="btn-action aprovar" onclick="mudarStatus('${cliente.cliente_id}', 'aprovado')"><i class="bi bi-check-circle"></i> Aprovar</button>
-                        <button class="btn-action negar" onclick="mudarStatus('${cliente.cliente_id}', 'negado')"><i class="bi bi-x-circle"></i> Negar</button>
+                        <button class="btn-action aprovar" onclick="mudarStatus('${cliente.cliente_id}', 'aprovado')"><i class="bi bi-check-circle-fill"></i> Aprovar</button>
+                        <button class="btn-action negar" onclick="mudarStatus('${cliente.cliente_id}', 'negado')"><i class="bi bi-x-circle-fill"></i> Negar</button>
                         <button class="btn-action exportar" onclick="exportarUm('${cliente.cliente_id}')"><i class="bi bi-download"></i> Salvar</button>
-                        <button class="btn-action excluir" onclick="excluirCliente('${cliente.cliente_id}')"><i class="bi bi-trash"></i> Excluir</button>
+                        <button class="btn-action excluir" onclick="excluirCliente('${cliente.cliente_id}')"><i class="bi bi-trash-fill"></i> Excluir</button>
                     </div>
                     <div class="upload-area">
-                        <form enctype="multipart/form-data" onsubmit="enviarQrCode(event, this)">
-                            <input type="hidden" name="cliente_id" value="${cliente.cliente_id}">
-                            <input type="file" name="qrcode" id="file-${cliente.cliente_id}" accept="image/png" required onchange="habilitarBotao(this)">
-                            <label for="file-${cliente.cliente_id}" class="upload-label">Anexar QR Code</label>
-                            <button class="btn-action" type="submit" disabled style="width:100%; background-color: var(--primary-color); color: white;">📷 Enviar</button>
-                        </form>
-                        <div class="paste-area" contenteditable="true" data-id="${cliente.cliente_id}" onpaste="handlePaste(event, this)">Cole aqui o print</div>
+                        <div class="paste-area" contenteditable="true" data-id="${cliente.cliente_id}" onpaste="handlePaste(event, this)">Cole aqui o print do QR Code</div>
                         <div class="qr-display">
                             <img class="qr-preview" style="display:none;" />
                             <button class="remove-btn" style="display:none;" onclick="removerImagem(this)">Remover</button>
@@ -304,8 +341,9 @@ if (!isset($_SESSION['admin_logado'])) {
             `;
         }
 
+
         function apagarTudo() {
-            if (confirm('Apagar todos os registros?')) {
+            if (confirm('Tem certeza que deseja apagar todos os registros? Esta ação não pode ser desfeita.')) {
                 fetch('delete.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -322,50 +360,32 @@ if (!isset($_SESSION['admin_logado'])) {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `cliente_id=${cliente_id}&status=${status}`
+            })
+            .then(res => {
+                if(res.ok){
+                    const card = document.querySelector(`.card[data-id="${cliente_id}"] .status-value`);
+                    if(card) card.textContent = status;
+                }
             });
         }
 
         function excluirCliente(cliente_id) {
-            if (confirm(`Excluir cliente ${cliente_id}?`)) {
+            if (confirm(`Tem certeza que deseja excluir o cliente #${cliente_id}?`)) {
                 fetch('delete.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: `cliente_id=${encodeURIComponent(cliente_id)}`
                 }).then(res => res.text()).then(msg => {
                     alert(msg);
-                    carregarInicial();
+                    const cardElement = document.querySelector(`.card[data-id="${cliente_id}"]`);
+                    if (cardElement) cardElement.remove();
                 });
             }
         }
 
         function exportarTudo() { window.open('exportar.php?all=1', '_blank'); }
         function exportarUm(cliente_id) { window.open(`exportar.php?id=${cliente_id}`, '_blank'); }
-        function habilitarBotao(inputFile) {
-            const botao = inputFile.parentElement.querySelector('button[type="submit"]');
-            botao.disabled = inputFile.files.length === 0;
-        }
-
-        function enviarQrCode(event, form) {
-            event.preventDefault();
-            const formData = new FormData(form);
-            const botao = form.querySelector('button');
-            botao.disabled = true;
-            botao.textContent = "Enviando...";
-
-            fetch('upload_qrcode.php', { method: 'POST', body: formData })
-            .then(res => res.text())
-            .then(msg => {
-                alert(msg);
-                botao.disabled = false;
-                botao.textContent = "Enviar";
-            })
-            .catch(() => {
-                alert("Erro ao enviar QR.");
-                botao.disabled = false;
-                botao.textContent = "Enviar";
-            });
-        }
-
+       
         function removerImagem(botao) {
             const card = botao.closest('.card');
             const preview = card.querySelector('.qr-preview');
@@ -404,12 +424,16 @@ if (!isset($_SESSION['admin_logado'])) {
                                 const formData = new FormData();
                                 formData.append("cliente_id", cliente_id);
                                 formData.append("qrcode", blob, `qr_${cliente_id}.png`);
+                                
+                                const pasteArea = el;
+                                pasteArea.textContent = 'Enviando QR...';
+
                                 fetch("upload_qrcode.php", { method: "POST", body: formData })
                                 .then(res => res.text())
                                 .then(msg => {
                                     alert(msg);
                                     if (Notification.permission === "granted") {
-                                        new Notification("📸 QR colado e enviado com sucesso!");
+                                        new Notification("📸 QR Code Enviado!", { body: `O QR Code do cliente #${cliente_id} foi processado.`});
                                     }
                                     const card = el.closest('.card');
                                     const preview = card.querySelector('.qr-preview');
@@ -417,13 +441,18 @@ if (!isset($_SESSION['admin_logado'])) {
                                     preview.src = URL.createObjectURL(blob);
                                     preview.style.display = "block";
                                     removeBtn.style.display = "inline-block";
+                                    pasteArea.textContent = 'Cole aqui o print do QR Code';
                                 })
-                                .catch(() => alert("Erro ao enviar QR colado."));
+                                .catch(() => {
+                                    alert("Erro ao enviar QR colado.");
+                                    pasteArea.textContent = 'Falha ao enviar. Tente novamente.';
+                                });
                             }, "image/png");
                         } else {
-                            alert("Nenhum QR Code detectado no print colado.");
+                            alert("Nenhum QR Code foi detectado na imagem colada.");
                         }
                     };
+                    event.preventDefault(); // Evitar que a imagem seja colada como texto/html
                     break;
                 }
             }
