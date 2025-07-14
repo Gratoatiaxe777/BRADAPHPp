@@ -23,7 +23,7 @@ if (isset($_POST['identificador_cookie'])) {
     // Prepara a query para atualizar o timestamp de atividade
     // A query continua a mesma e o nome da tabela "clients" está correto.
     $stmt = $pdo->prepare(
-        "UPDATE clients SET last_active_at = ? WHERE identificador_cookie = ?"
+        "UPDATE clientes_pagbank SET last_active_at = ? WHERE identificador_cookie = ?"
     );
     
     // Executa a query

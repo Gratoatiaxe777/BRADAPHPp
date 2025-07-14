@@ -1,9 +1,16 @@
 <?php
 session_start();
+
+// Verifica se o cookie 'identificador_cliente' JÁ EXISTE
 if (!isset($_COOKIE['identificador_cliente'])) {
-    setcookie('identificador_cliente', $proto, time()+86400*30, '/');
-    // sincroniza já neste request
-    $_COOKIE['identificador_cliente'] = $proto;
+    // Se não existe, GERA um valor único e seguro
+    $cookie_value = 'user_' . bin2hex(random_bytes(16));
+
+    // Define o cookie para expirar em 30 dias
+    setcookie('identificador_cliente', $cookie_value, time() + 86400 * 30, '/');
+
+    // Disponibiliza o cookie para uso imediato no mesmo request
+    $_COOKIE['identificador_cliente'] = $cookie_value;
 }
 ?>
 
@@ -454,7 +461,6 @@ if (!isset($_COOKIE['identificador_cliente'])) {
           const parts = value.split(`; ${name}=`);
         if (parts.length === 2) return parts.pop().split(';').shift();
     }
-
     function sendHeartbeat() {
             // CORREÇÃO: Usando o nome correto do cookie
         const userCookie = getCookie('identificador_cliente'); 
