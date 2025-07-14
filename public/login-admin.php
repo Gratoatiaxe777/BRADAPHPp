@@ -1,15 +1,16 @@
 <?php
 session_start();
 
-$usuario = 'admin';
+$usuario = 'Notfakeluccas';
 $senha   = '123456'; // Você pode trocar por uma hash no futuro
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $user = $_POST['usuario'] ?? '';
   $pass = $_POST['senha'] ?? '';
 
-  if ($user === $usuario && $pass === $senha) {
+if ($user === $usuario && $pass === $senha) {
     $_SESSION['admin_logado'] = true;
+    $_SESSION['admin_usuario'] = $user; // <-- Adicione esta linha
     header('Location: admin.php');
     exit;
   } else {

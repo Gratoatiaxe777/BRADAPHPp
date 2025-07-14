@@ -40,7 +40,7 @@ if (!isset($_SESSION['admin_logado'])) {
         </div>
         <div class="card">
             <h2>Informações do Perfil</h2>
-            <p><strong>Nome de Usuário:</strong> admin</p>
+            <p><strong>Nome de Usuário:</strong> <?php echo htmlspecialchars($_SESSION['admin_usuario'] ?? 'N/A'); ?></p>
             <p><strong>Nível de Acesso:</strong> Total</p>
             <p>Esta é a área de perfil. No futuro, você pode adicionar mais detalhes e a opção de editar as informações aqui.</p>
         </div>
