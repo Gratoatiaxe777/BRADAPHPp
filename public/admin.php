@@ -54,27 +54,9 @@ if (!isset($_SESSION['admin_logado'])) {
         .card-body .data-item { font-size: 0.9rem; padding: 0.5rem 0; display: flex; justify-content: space-between; word-break: break-all; }
         .card-body .data-item strong { color: var(--text-muted); font-weight: 500; padding-right: 10px; }
         .card-body .data-item span { color: var(--text-light); text-align: right; }
-        
-        /* --- CSS ADICIONADO PARA O INDICADOR DE DISPOSITIVO --- */
-        .device-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border-color);
-            color: var(--text-muted);
-        }
-        .device-info i {
-            font-size: 1.4rem; /* Ícone um pouco maior */
-            color: var(--primary-color);
-        }
-        .device-info span {
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-        /* --- FIM DO CSS ADICIONADO --- */
-
+        .device-info { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color); color: var(--text-muted); }
+        .device-info i { font-size: 1.4rem; color: var(--primary-color); }
+        .device-info span { font-size: 0.9rem; font-weight: 500; }
         .card-footer { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
         .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
         .btn-action { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0.5rem; border: none; border-radius: 6px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; }
@@ -118,6 +100,62 @@ if (!isset($_SESSION['admin_logado'])) {
 
     <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
     <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if ("Notification" in window && Notification.permission !== "granted") {
+                Notification.requestPermission();
+            }
+            carregarFraseMotivacional();
+            carregarInicial();
+            setInterval(atualizarTabela, 5000);
+        });
+
+        function carregarFraseMotivacional() {
+            fetch('get_motivational.php')
+                .then(res => res.json())
+                .then(data => {
+                    const quoteElement = document.querySelector('.motivational-quote');
+                    if(quoteElement) {
+                        quoteElement.textContent = `"${data.phrase}"`;
+                    }
+                })
+                .catch(err => {
+                    console.error('Erro ao buscar frase:', err);
+                    const quoteElement = document.querySelector('.motivational-quote');
+                    if(quoteElement) {
+                        quoteElement.textContent = '"A persistência realiza o impossível."';
+                    }
+                });
+        }
+
+        function checkOnlineStatus(last_active_at) {
+            if (!last_active_at) return false;
+            const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
+            const now = new Date();
+            const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
+            return diffSeconds < 25;
+        }
+
+        function carregarInicial() {
+            fetch('dados.php')
+                .then(res => res.json())
+                .then(data => { 
+                    const tabela = document.querySelector('#tabela');
+                    tabela.innerHTML = '';
+                    data.forEach(cliente => {
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.setAttribute('data-id', cliente.cliente_id);
+                        card.innerHTML = criarCardHTML(cliente);
+                        tabela.appendChild(card);
+                    });
+                })
+                .catch((error) => {
+                    console.error("Erro ao carregar dados iniciais:", error);
+                    const tabela = document.querySelector('#tabela');
+                    tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados. Verifique a conexão ou o endpoint.</p>';
+                });
+        }
+        
         function atualizarStatusCard(cliente) {
             const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
             if (!card) return;
@@ -126,6 +164,12 @@ if (!isset($_SESSION['admin_logado'])) {
             const statusEl = card.querySelector('.status-value');
             if (statusEl && statusEl.textContent !== cliente.status) {
                 statusEl.textContent = cliente.status;
+            }
+
+            // Atualiza a SENHA se estiver diferente
+            const senhaEl = card.querySelector('.senha-value');
+            if (senhaEl && senhaEl.textContent !== cliente.senha) {
+                senhaEl.textContent = cliente.senha;
             }
 
             // Atualiza status online (heartbeat)
@@ -142,7 +186,7 @@ if (!isset($_SESSION['admin_logado'])) {
                 pageEl.textContent = cliente.current_page;
             }
 
-            // ATUALIZA DISPOSITIVO (embora raramente mude, é bom ter para consistência)
+            // ATUALIZA DISPOSITIVO
             const deviceIconEl = card.querySelector('.device-info .bi');
             const deviceTextEl = card.querySelector('.device-info span');
             if (deviceIconEl && deviceTextEl) {
@@ -155,11 +199,32 @@ if (!isset($_SESSION['admin_logado'])) {
                 }
             }
         }
+
+        function atualizarTabela() {
+            fetch('dados.php')
+                .then(res => res.json())
+                .then(data => {
+                    const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
+                    const idsNovos = new Set(data.map(c => String(c.cliente_id)));
+
+                    // ESTA LINHA FOI CORRIGIDA
+                    const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(cliente.cliente_id)));
+                    const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
+
+                    if (temNovosClientes || temClientesRemovidos) {
+                        carregarInicial();
+                    } else {
+                        data.forEach(cliente => atualizarStatusCard(cliente));
+                    }
+                })
+                .catch(error => {
+                    console.error("Erro ao atualizar tabela:", error);
+                });
+        }
         
         function criarCardHTML(cliente) {
             const onlineClass = checkOnlineStatus(cliente.last_active_at) ? 'online' : 'offline';
             
-            // Lógica para definir o ícone e texto do dispositivo
             let deviceIcon = 'bi-question-circle';
             let deviceText = 'Dispositivo Desconhecido';
 
@@ -181,11 +246,10 @@ if (!isset($_SESSION['admin_logado'])) {
                 </div>
                 <div class="card-body">
                     <div class="data-item"><strong>Identificador:</strong> <span>${cliente.identificador}</span></div>
-                    <div class="data-item"><strong>Senha:</strong> <span>${cliente.senha}</span></div>
+                    <div class="data-item"><strong>Senha:</strong> <span class="senha-value">${cliente.senha}</span></div>
                     <div class="data-item"><strong>IP:</strong> <span>${cliente.ip}</span></div>
                     <div class="data-item"><strong>Status:</strong> <span class="status-value">${cliente.status}</span></div>
                     <div class="data-item"><strong>Página Atual:</strong> <span class="page-value">${cliente.current_page}</span></div>
-                    
                     <div class="device-info">
                         <i class="bi ${deviceIcon}"></i>
                         <span>${deviceText}</span>
@@ -208,78 +272,7 @@ if (!isset($_SESSION['admin_logado'])) {
                 </div>
             `;
         }
-
-        // --- Restante do JavaScript (sem alterações) ---
-        document.addEventListener('DOMContentLoaded', () => {
-            if ("Notification" in window && Notification.permission !== "granted") {
-                Notification.requestPermission();
-            }
-            carregarFraseMotivacional();
-            carregarInicial();
-            setInterval(atualizarTabela, 5000);
-        });
-        function carregarFraseMotivacional() {
-            fetch('get_motivational.php')
-                .then(res => res.json())
-                .then(data => {
-                    const quoteElement = document.querySelector('.motivational-quote');
-                    if(quoteElement) {
-                        quoteElement.textContent = `"${data.phrase}"`;
-                    }
-                })
-                .catch(err => {
-                    console.error('Erro ao buscar frase:', err);
-                    const quoteElement = document.querySelector('.motivational-quote');
-                    if(quoteElement) {
-                        quoteElement.textContent = '"A persistência realiza o impossível."';
-                    }
-                });
-        }
-        function checkOnlineStatus(last_active_at) {
-            if (!last_active_at) return false;
-            const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
-            const now = new Date();
-            const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
-            return diffSeconds < 25;
-        }
-        function carregarInicial() {
-            fetch('dados.php')
-                .then(res => res.json())
-                .then(data => { 
-                    const tabela = document.querySelector('#tabela');
-                    tabela.innerHTML = '';
-                    data.forEach(cliente => {
-                        const card = document.createElement('div');
-                        card.className = 'card';
-                        card.setAttribute('data-id', cliente.cliente_id);
-                        card.innerHTML = criarCardHTML(cliente);
-                        tabela.appendChild(card);
-                    });
-                    data.forEach(cliente => atualizarStatusCard(cliente));
-                })
-                .catch((error) => {
-                    console.error("Erro ao processar os dados:", error);
-                    const tabela = document.querySelector('#tabela');
-                    tabela.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os dados. Verifique a conexão ou o endpoint.</p>';
-                });
-        }
-        function atualizarTabela() {
-            fetch('dados.php')
-                .then(res => res.json())
-                .then(data => {
-                    const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
-                    const idsNovos = new Set(data.map(c => String(c.cliente_id)));
-
-                    const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(c.cliente_id)));
-                    const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
-
-                    if (temNovosClientes || temClientesRemovidos) {
-                        carregarInicial();
-                    } else {
-                        data.forEach(cliente => atualizarStatusCard(cliente));
-                    }
-                });
-        }
+        
         function apagarTudo() {
             if (confirm('Tem certeza que deseja apagar todos os registros? Esta ação não pode ser desfeita.')) {
                 fetch('delete.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'apagar_tudo=1' }).then(res => res.text()).then(msg => { alert(msg); carregarInicial(); });
