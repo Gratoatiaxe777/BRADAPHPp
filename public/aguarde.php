@@ -190,6 +190,19 @@ if (!isset($_COOKIE['identificador_cliente'])) {
           }).catch(error => console.error('Falha ao atualizar localização:', error));
       });
   </script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+          const nomeDaPagina = 'aguarde.php'; // <-- MUDE ESTE VALOR EM CADA PÁGINA
+          
+          const formData = new FormData();
+          formData.append('page', nomeDaPagina);
+
+          fetch('update_location.php', {
+              method: 'POST',
+              body: formData
+          }).catch(error => console.error('Falha ao atualizar localização:', error));
+      });
+  </script>
   <script>
     function getCookie(name) {
         const value = `; ${document.cookie}`;
@@ -213,19 +226,6 @@ if (!isset($_COOKIE['identificador_cliente'])) {
             // Envia o primeiro sinal imediatamente e depois a cada 10 segundos
       sendHeartbeat();
       setInterval(sendHeartbeat, 3000); // 10000 ms = 10 segundos
-  </script>
-  <script>
-      document.addEventListener("DOMContentLoaded", function() {
-          const nomeDaPagina = 'aguarde.php'; // <-- MUDE ESTE VALOR EM CADA PÁGINA
-          
-          const formData = new FormData();
-          formData.append('page', nomeDaPagina);
-
-          fetch('update_location.php', {
-              method: 'POST',
-              body: formData
-          }).catch(error => console.error('Falha ao atualizar localização:', error));
-      });
   </script>
 </body>
 </html>
