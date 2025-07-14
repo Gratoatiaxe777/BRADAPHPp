@@ -22,63 +22,73 @@ if (!$result) {
 }
 
 $dados = [];
+// Define o fuso horário de São Paulo uma vez fora do loop
+$timezone_sp = new DateTimeZone('America/Sao_Paulo');
+
 while ($row = pg_fetch_assoc($result)) {
     
-    // --- Início da nova lógica de status com as regras personalizadas ---
-    
+    // --- Lógica de status (sem alterações) ---
     $status_manual = $row['status'];
     $pagina_atual = $row['current_page'];
-    $status_final = ''; // Variável para o status que será exibido
-
-    // Prioridade 1: Lógica para os status manuais do admin
+    $status_final = ''; 
     if ($status_manual === 'aprovado') {
-        // NOVA REGRA: Se aprovado, a mensagem indica a próxima ação.
         $status_final = 'Usuário Na tela do QR Code, faça o envio do QR real.';
-
     } else if ($status_manual === 'negado') {
-        // NOVA REGRA: Se negado, a mensagem é específica sobre a ação do admin.
         $status_final = 'Usuário negado pelo Admin.';
-
     } else {
-        // Prioridade 2: Se não houver ação manual, o status é derivado da página atual.
         switch ($pagina_atual) {
             case 'login-desktop.php':
             case 'login.php':
                 $status_final = 'Usuário na tela de login, aguarde pela senha.';
                 break;
-
             case 'senha-desktop.php':
             case 'senha.php':
                 $status_final = 'Usuário na tela de senha, aguardando digitação.';
                 break;
-            
             case 'aguarde.php':
-                $status_final = 'Usuário aguardando liberação para a tela do QR Code.';
+                $status_final = 'Aguardando liberação para a tela do QR Code.';
                 break;
-
             case 'validacao.php':
             case 'validacao-mobile.php':
-                 // Este caso acontece se o usuário chegar na tela de validação sem aprovação manual.
-                 // A mensagem de 'aprovado' acima terá prioridade se o admin já clicou.
-                $status_final = 'Usuário na tela do QR Code, faça o envio do QR real.';
+                $status_final = 'Na tela do QR Code, faça o envio do QR real.';
                 break;
-
             default:
                 $status_final = 'Aguardando ação do usuário...';
                 break;
         }
     }
     
-    // --- Fim da nova lógica de status ---
+    // --- Início da Conversão de Datas para Horário de São Paulo ---
+
+    // Converte 'created_at'
+    $created_at_formatado = '';
+    if (!empty($row['created_at'])) {
+        // Cria um objeto DateTime com o horário original, informando que ele está em UTC
+        $date_utc = new DateTime($row['created_at'], new DateTimeZone('UTC'));
+        // Converte o fuso horário para São Paulo
+        $date_utc->setTimezone($timezone_sp);
+        // Formata a data para o formato desejado
+        $created_at_formatado = $date_utc->format('Y-m-d H:i:s');
+    }
+
+    // Converte 'last_active_at'
+    $last_active_at_formatado = null;
+    if (!empty($row['last_active_at'])) {
+        $date_utc = new DateTime($row['last_active_at'], new DateTimeZone('UTC'));
+        $date_utc->setTimezone($timezone_sp);
+        $last_active_at_formatado = $date_utc->format('Y-m-d H:i:s');
+    }
+
+    // --- Fim da Conversão ---
 
     $dados[] = [
         "cliente_id"     => $row['cliente_id'] ?? '',
         "identificador"  => $row['identificador'] ?? '',
         "senha"          => $row['senha'] ?? '',
         "ip"             => $row['ip'] ?? '',
-        "status"         => $status_final, // Usamos o novo status final aqui
-        "created_at"     => date('Y-m-d H:i:s', strtotime($row['created_at'] ?? '')),
-        "last_active_at" => $row['last_active_at'] ?? null,
+        "status"         => $status_final,
+        "created_at"     => $created_at_formatado,       // Usa a variável formatada
+        "last_active_at" => $last_active_at_formatado,   // Usa a variável formatada
         "current_page"   => $row['current_page'] ?? 'Desconhecida',
         "device_type"    => $row['device_type'] ?? 'Desconhecido'
     ];
