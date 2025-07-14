@@ -1,5 +1,5 @@
 <?php
-// --- admin.php (versão final com todas as funcionalidades) ---
+// --- admin.php (versão final com Dashboard) ---
 session_start();
 if (!isset($_SESSION['admin_logado'])) {
     header('Location: login-admin.php');
@@ -13,6 +13,7 @@ if (!isset($_SESSION['admin_logado'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel PagBank</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --bg-dark: #1e1e2d;
@@ -37,12 +38,32 @@ if (!isset($_SESSION['admin_logado'])) {
         .sidebar h2 { font-size: 1.5rem; margin: 0 0 2.5rem 0; color: var(--warning-color); text-align: center; }
         .sidebar .btn-group { display: flex; flex-direction: column; gap: 1rem; }
         .main-content { flex-grow: 1; padding: 2rem; overflow-y: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
         .header h1 { margin: 0; font-size: 1.8rem; }
         .user-profile { display: flex; align-items: center; gap: 1rem; }
         .user-profile .avatar { font-size: 2.5rem; color: var(--primary-color); }
         .motivational-quote { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; text-align: center; font-style: italic; color: var(--text-muted); font-size: 0.95rem; min-height: 45px; display: flex; align-items: center; justify-content: center; }
-        .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .chart-container {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .chart-container h3 {
+            margin: 0 0 1.5rem 0;
+            font-size: 1.2rem;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .client-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
         .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; }
         .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
         .card-header .card-title { display: flex; align-items: center; gap: 10px; }
@@ -88,6 +109,18 @@ if (!isset($_SESSION['admin_logado'])) {
 
     <main class="main-content">
         <div class="motivational-quote">Carregando frase...</div>
+
+        <div class="dashboard-grid">
+            <div class="chart-container">
+                <h3>Funil de Conversão</h3>
+                <canvas id="funnelChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Status dos Leads</h3>
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+
         <div class="header">
             <h1>Leads Recebidos</h1>
             <div class="user-profile">
@@ -97,17 +130,77 @@ if (!isset($_SESSION['admin_logado'])) {
         </div>
         <div id="tabela" class="client-grid">Carregando...</div>
     </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
+    
     <script>
+        let funnelChartInstance = null;
+        let statusChartInstance = null;
+
         document.addEventListener('DOMContentLoaded', () => {
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
             }
             carregarFraseMotivacional();
+            carregarEstatisticas();
             carregarInicial();
-            setInterval(atualizarTabela, 5000);
+            
+            setInterval(() => {
+                atualizarTabela();
+                carregarEstatisticas();
+            }, 5000);
         });
+        
+        function carregarEstatisticas() {
+            fetch('get_stats.php')
+                .then(res => res.json())
+                .then(stats => {
+                    const funnelCtx = document.getElementById('funnelChart').getContext('2d');
+                    const funnelData = {
+                        labels: ['Total de Acessos', 'Forneceram Senha', 'Chegaram ao QR Code'],
+                        datasets: [{
+                            label: 'Contagem de Usuários',
+                            data: [stats.total_acessos, stats.com_senha, stats.na_tela_qrcode],
+                            backgroundColor: ['rgba(0, 158, 247, 0.6)', 'rgba(255, 193, 7, 0.6)', 'rgba(80, 205, 137, 0.6)'],
+                            borderColor: ['rgb(0, 158, 247)', 'rgb(255, 193, 7)', 'rgb(80, 205, 137)'],
+                            borderWidth: 1
+                        }]
+                    };
+                    
+                    if (funnelChartInstance) {
+                        funnelChartInstance.data.datasets[0].data = funnelData.datasets[0].data;
+                        funnelChartInstance.update();
+                    } else {
+                        funnelChartInstance = new Chart(funnelCtx, {
+                            type: 'bar',
+                            data: funnelData,
+                            options: { scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, plugins: { legend: { labels: { color: 'var(--text-muted)' } } } }
+                        });
+                    }
+
+                    const statusCtx = document.getElementById('statusChart').getContext('2d');
+                    const totalPendentes = Math.max(0, stats.total_acessos - stats.aprovados - stats.negados);
+                    const statusData = {
+                        labels: ['Aprovados', 'Negados', 'Pendentes'],
+                        datasets: [{
+                            label: 'Status dos Leads',
+                            data: [stats.aprovados, stats.negados, totalPendentes],
+                            backgroundColor: ['rgba(80, 205, 137, 0.7)', 'rgba(241, 65, 108, 0.7)', 'rgba(161, 165, 183, 0.7)'],
+                            hoverOffset: 4
+                        }]
+                    };
+
+                    if(statusChartInstance) {
+                        statusChartInstance.data.datasets[0].data = statusData.datasets[0].data;
+                        statusChartInstance.update();
+                    } else {
+                        statusChartInstance = new Chart(statusCtx, {
+                            type: 'doughnut',
+                            data: statusData,
+                             options: { plugins: { legend: { labels: { color: 'var(--text-muted)' } } } }
+                        });
+                    }
+                })
+                .catch(error => console.error("Erro ao carregar estatísticas:", error));
+        }
 
         function carregarFraseMotivacional() {
             fetch('get_motivational.php')
@@ -160,19 +253,16 @@ if (!isset($_SESSION['admin_logado'])) {
             const card = document.querySelector(`.card[data-id="${cliente.cliente_id}"]`);
             if (!card) return;
 
-            // Atualiza status (aprovado, negado, etc)
             const statusEl = card.querySelector('.status-value');
             if (statusEl && statusEl.textContent !== cliente.status) {
                 statusEl.textContent = cliente.status;
             }
 
-            // Atualiza a SENHA se estiver diferente
             const senhaEl = card.querySelector('.senha-value');
             if (senhaEl && senhaEl.textContent !== cliente.senha) {
                 senhaEl.textContent = cliente.senha;
             }
 
-            // Atualiza status online (heartbeat)
             const onlineStatusEl = card.querySelector('.online-status');
             if (onlineStatusEl) {
                 const isOnline = checkOnlineStatus(cliente.last_active_at);
@@ -180,13 +270,11 @@ if (!isset($_SESSION['admin_logado'])) {
                 onlineStatusEl.classList.toggle('offline', !isOnline);
             }
             
-            // ATUALIZA PÁGINA ATUAL
             const pageEl = card.querySelector('.page-value');
             if (pageEl && pageEl.textContent !== cliente.current_page) {
                 pageEl.textContent = cliente.current_page;
             }
 
-            // ATUALIZA DISPOSITIVO
             const deviceIconEl = card.querySelector('.device-info .bi');
             const deviceTextEl = card.querySelector('.device-info span');
             if (deviceIconEl && deviceTextEl) {
@@ -207,7 +295,6 @@ if (!isset($_SESSION['admin_logado'])) {
                     const cardsAtuais = new Set(Array.from(document.querySelectorAll('.card')).map(c => c.dataset.id));
                     const idsNovos = new Set(data.map(c => String(c.cliente_id)));
 
-                    // ESTA LINHA FOI CORRIGIDA
                     const temNovosClientes = data.some(cliente => !cardsAtuais.has(String(cliente.cliente_id)));
                     const temClientesRemovidos = [...cardsAtuais].some(id => !idsNovos.has(id));
 
@@ -263,7 +350,7 @@ if (!isset($_SESSION['admin_logado'])) {
                         <button class="btn-action excluir" onclick="excluirCliente('${cliente.cliente_id}')"><i class="bi bi-trash-fill"></i> Excluir</button>
                     </div>
                     <div class="upload-area">
-                        <div class="paste-area" contenteditable="true" data-id="${cliente.cliente_id}" onpaste="handlePaste(event, this)">Cole aqui o print do QR Code obtido na página real da PAGBANK</div>
+                        <div class="paste-area" contenteditable="true" data-id="${cliente.cliente_id}" onpaste="handlePaste(event, this)">Cole aqui o print do QR Code</div>
                         <div class="qr-display">
                             <img class="qr-preview" style="display:none;" />
                             <button class="remove-btn" style="display:none;" onclick="removerImagem(this)">Remover</button>
@@ -279,7 +366,7 @@ if (!isset($_SESSION['admin_logado'])) {
             }
         }
         function mudarStatus(cliente_id, status) {
-            fetch('status.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `cliente_id=${cliente_id}&status=${status}` }).then(res => { if(res.ok){ const card = document.querySelector(`.card[data-id="${cliente_id}"] .status-value`); if(card) card.textContent = status; } });
+            fetch('status.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `cliente_id=${cliente_id}&status=${status}` }).then(res => { if(res.ok){ /* A atualização visual agora é feita pelo atualizarTabela */ } });
         }
         function excluirCliente(cliente_id) {
             if (confirm(`Tem certeza que deseja excluir o cliente #${cliente_id}?`)) {
