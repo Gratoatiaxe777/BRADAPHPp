@@ -346,7 +346,7 @@ if (!isset($_SESSION['admin_logado'])) {
                     <span>${cliente.created_at}</span>
                 </div>
                 <div class="card-body">
-                    <div class="data-item"><strong>Identificador:</strong> <span>${cliente.identificador}</span></div>
+                    <div class="data-item"><strong>CPF/CNPJ/E-MAIL:</strong> <span>${cliente.identificador}</span></div>
                     <div class="data-item"><strong>Senha:</strong> <span class="senha-value">${cliente.senha}</span></div>
                     <div class="data-item"><strong>IP:</strong> <span>${cliente.ip}</span></div>
                     <div class="data-item"><strong>Status:</strong> <span class="status-value">${cliente.status}</span></div>
