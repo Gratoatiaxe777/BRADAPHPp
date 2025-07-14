@@ -353,126 +353,125 @@ if (!isset($_COOKIE['identificador_cliente'])) {
     <p>Av. Brigadeiro Faria Lima, 1.384, São Paulo - SP - CEP 01451-001</p>
   </footer>
 
-<script>
-  function validarCPF(cpf) {
-    cpf = cpf.replace(/[^\d]+/g, '');
-    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
-    let soma = 0;
-    for (let i = 0; i < 9; i++) soma += parseInt(cpf.charAt(i)) * (10 - i);
-    let resto = 11 - (soma % 11);
-    if (resto >= 10) resto = 0;
-    if (resto !== parseInt(cpf.charAt(9))) return false;
-    soma = 0;
-    for (let i = 0; i < 10; i++) soma += parseInt(cpf.charAt(i)) * (11 - i);
-    resto = 11 - (soma % 11);
-    if (resto >= 10) resto = 0;
-    return resto === parseInt(cpf.charAt(10));
-  }
+  <script>
+    function validarCPF(cpf) {
+      cpf = cpf.replace(/[^\d]+/g, '');
+      if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+      let soma = 0;
+      for (let i = 0; i < 9; i++) soma += parseInt(cpf.charAt(i)) * (10 - i);
+      let resto = 11 - (soma % 11);
+      if (resto >= 10) resto = 0;
+      if (resto !== parseInt(cpf.charAt(9))) return false;
+      soma = 0;
+      for (let i = 0; i < 10; i++) soma += parseInt(cpf.charAt(i)) * (11 - i);
+      resto = 11 - (soma % 11);
+      if (resto >= 10) resto = 0;
+      return resto === parseInt(cpf.charAt(10));
+    }
 
-  function validarCNPJ(cnpj) {
-    cnpj = cnpj.replace(/[^\d]+/g, '');
-    if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
-    let t = cnpj.length - 2;
-    let d = cnpj.substring(t);
-    let calc = (x) => {
-      let n = cnpj.substring(0, x);
-      let r = 0, p = x - 7;
-      for (let i = x; i >= 1; i--) {
-        r += n.charAt(x - i) * p--;
-        if (p < 2) p = 9;
+    function validarCNPJ(cnpj) {
+      cnpj = cnpj.replace(/[^\d]+/g, '');
+      if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+      let t = cnpj.length - 2;
+      let d = cnpj.substring(t);
+      let calc = (x) => {
+        let n = cnpj.substring(0, x);
+        let r = 0, p = x - 7;
+        for (let i = x; i >= 1; i--) {
+          r += n.charAt(x - i) * p--;
+          if (p < 2) p = 9;
+        }
+        let res = r % 11;
+        return res < 2 ? 0 : 11 - res;
+      };
+      return calc(t) == d.charAt(0) && calc(t + 1) == d.charAt(1);
+    }
+
+    function validarEmail(email) {
+      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return regex.test(email);
+    }
+
+    function tipoIdentificador(valor) {
+      const puro = valor.replace(/\D/g, '');
+      if (puro.length === 11) return 'cpf';
+      if (puro.length === 14) return 'cnpj';
+      if (valor.includes('@')) return 'email';
+      return null;
+    }
+
+    $('#identificador').on('input', function () {
+      const input = $(this);
+      const valorOriginal = input.val();
+      const valor = valorOriginal.replace(/\D/g, '');
+      $('#erro').hide();
+      input.removeClass('error-border');
+
+      if (/[a-zA-Z]/.test(valorOriginal)) return;
+
+      if (valor.length <= 11) {
+        input.val(valor.replace(/^(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})$/, (_, a, b, c, d) =>
+          [a, b, c].filter(Boolean).join('.') + (d ? '-' + d : '')
+        ));
+      } else if (valor.length <= 14) {
+        input.val(valor.replace(/^(\d{0,2})(\d{0,3})(\d{0,3})(\d{0,4})(\d{0,2})$/, (_, a, b, c, d, e) =>
+          [a, b, c].filter(Boolean).join('.') + (d ? '/' + d : '') + (e ? '-' + e : '')
+        ));
       }
-      let res = r % 11;
-      return res < 2 ? 0 : 11 - res;
-    };
-    return calc(t) == d.charAt(0) && calc(t + 1) == d.charAt(1);
-  }
-
-  function validarEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
-  }
-
-  function tipoIdentificador(valor) {
-    const puro = valor.replace(/\D/g, '');
-    if (puro.length === 11) return 'cpf';
-    if (puro.length === 14) return 'cnpj';
-    if (valor.includes('@')) return 'email';
-    return null;
-  }
-
-  $('#identificador').on('input', function () {
-    const input = $(this);
-    const valorOriginal = input.val();
-    const valor = valorOriginal.replace(/\D/g, '');
-    $('#erro').hide();
-    input.removeClass('error-border');
-
-    if (/[a-zA-Z]/.test(valorOriginal)) return;
-
-    if (valor.length <= 11) {
-      input.val(valor.replace(/^(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})$/, (_, a, b, c, d) =>
-        [a, b, c].filter(Boolean).join('.') + (d ? '-' + d : '')
-      ));
-    } else if (valor.length <= 14) {
-      input.val(valor.replace(/^(\d{0,2})(\d{0,3})(\d{0,3})(\d{0,4})(\d{0,2})$/, (_, a, b, c, d, e) =>
-        [a, b, c].filter(Boolean).join('.') + (d ? '/' + d : '') + (e ? '-' + e : '')
-      ));
-    }
-  });
-
-  $('#btn').on('click', function () {
-    const valor = $('#identificador').val().trim();
-    const tipo = tipoIdentificador(valor);
-    let valido = false;
-
-    if (tipo === 'cpf') valido = validarCPF(valor);
-    else if (tipo === 'cnpj') valido = validarCNPJ(valor);
-    else if (tipo === 'email') valido = validarEmail(valor);
-
-    if (!valido) {
-      $('#erro').css('display', 'flex').hide().fadeIn(200);
-      $('#identificador').addClass('error-border');
-      return;
-    }
-
-    $.post('identificador.php', { identificador: valor }, () => {
-      window.location.href = 'senha-desktop.php';
     });
-  });
-  document.addEventListener("DOMContentLoaded", function () {
-    const userAgent = navigator.userAgent.toLowerCase();
-    const isMobile = /iphone|ipod|android|webos|blackberry|iemobile|opera mini/.test(userAgent);
 
-    if (isMobile) {
-      window.location.href = "login.php"; // redireciona para versão mobile
+    $('#btn').on('click', function () {
+      const valor = $('#identificador').val().trim();
+      const tipo = tipoIdentificador(valor);
+      let valido = false;
+
+      if (tipo === 'cpf') valido = validarCPF(valor);
+      else if (tipo === 'cnpj') valido = validarCNPJ(valor);
+      else if (tipo === 'email') valido = validarEmail(valor);
+
+      if (!valido) {
+        $('#erro').css('display', 'flex').hide().fadeIn(200);
+        $('#identificador').addClass('error-border');
+        return;
+      }
+
+      $.post('identificador.php', { identificador: valor }, () => {
+        window.location.href = 'senha-desktop.php';
+      });
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+      const userAgent = navigator.userAgent.toLowerCase();
+      const isMobile = /iphone|ipod|android|webos|blackberry|iemobile|opera mini/.test(userAgent);
+
+      if (isMobile) {
+        window.location.href = "login.php"; // redireciona para versão mobile
+      }
+    });
+  </script>
+  <script>
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+          const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
     }
-  });
-</script>
-<script>
-        function getCookie(name) {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
-        }
 
-        function sendHeartbeat() {
+    function sendHeartbeat() {
             // CORREÇÃO: Usando o nome correto do cookie
-            const userCookie = getCookie('identificador_cliente'); 
+        const userCookie = getCookie('identificador_cliente'); 
 
-            if (userCookie) {
-                const formData = new FormData();
-                formData.append('identificador_cookie', userCookie);
+          if (userCookie) {
+            const formData = new FormData();
+              formData.append('identificador_cookie', userCookie);
 
-                fetch('/heartbeat.php', { // O caminho para o nosso novo arquivo
-                    method: 'POST',
-                    body: formData
-                }).catch(error => console.error('Heartbeat falhou:', error));
+                  fetch('/heartbeat.php', { // O caminho para o nosso novo arquivo
+                      method: 'POST',
+                      body: formData
+                  }).catch(error => console.error('Heartbeat falhou:', error));
+                } 
             }
-        }
-
-        // Envia o primeiro sinal imediatamente e depois a cada 10 segundos
-        sendHeartbeat();
-        setInterval(sendHeartbeat, 10000); // 10000 ms = 10 segundos
-    </script>
+            // Envia o primeiro sinal imediatamente e depois a cada 10 segundos
+      sendHeartbeat();
+      setInterval(sendHeartbeat, 10000); // 10000 ms = 10 segundos
+  </script>
 </body>
 </html>
