@@ -139,7 +139,7 @@ if (!isset($_SESSION['admin_logado'])) {
             animation: pulse 2s infinite;
         }
         .online-status.offline {
-            background-color: var(--offline-color);
+            background-color: var(--danger-color); /* Alterado de --offline-color para --danger-color */
         }
         .card-header h3 { font-size: 1.1rem; margin: 0; color: var(--text-light); }
         .card-header span { font-size: 0.8rem; color: var(--text-muted); }
