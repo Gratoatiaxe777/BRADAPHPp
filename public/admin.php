@@ -297,7 +297,7 @@ if (!isset($_SESSION['admin_logado'])) {
             const lastActiveDate = new Date(last_active_at.replace(' ', 'T') + 'Z');
             const now = new Date();
             const diffSeconds = (now.getTime() - lastActiveDate.getTime()) / 1000;
-            return diffSeconds < 25;
+            return diffSeconds < 10;
         }
 
         function carregarInicial() {
