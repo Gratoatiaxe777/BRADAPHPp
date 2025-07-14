@@ -13,8 +13,8 @@ if (isset($_COOKIE['lembrar_admin_token'])) {
     exit;
 }
 
-$usuario_correto = 'Sabia';
-$senha_correta   = '22326001'; // IMPORTANTE: No futuro, use hashes de senha. Ex: password_hash('sua_senha', PASSWORD_DEFAULT)
+$usuario_correto = 'Roux';
+$senha_correta   = '302010'; // IMPORTANTE: No futuro, use hashes de senha. Ex: password_hash('sua_senha', PASSWORD_DEFAULT)
 $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
