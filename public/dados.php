@@ -24,13 +24,36 @@ if (!$result) {
 $dados = [];
 $timezone_sp = new DateTimeZone('America/Sao_Paulo');
 
+// Defina um limite em segundos. Se a última atividade foi dentro deste
+// tempo, o usuário está online. 30 segundos é um bom valor.
+$online_threshold_seconds = 30;
+
 while ($row = pg_fetch_assoc($result)) {
-    
-    // --- Lógica de status (sem alterações) ---
+
+    // --- LÓGICA DE CÁLCULO DE STATUS ONLINE (NOVA) ---
+    $online_status = 'Offline'; // Começa como Offline por padrão
+    $diferenca_segundos = null;  // Inicia a variável
+
+    if (!empty($row['last_active_at'])) {
+        // Cria um objeto DateTime para a última atividade (o PHP já entende que é UTC)
+        $last_active_date = new DateTime($row['last_active_at']);
+
+        // Cria um objeto DateTime para AGORA, também em UTC para uma comparação justa
+        $now_utc = new DateTime('now', new DateTimeZone('UTC'));
+
+        // Calcula a diferença em segundos
+        $diferenca_segundos = $now_utc->getTimestamp() - $last_active_date->getTimestamp();
+
+        // Se a diferença for menor que nosso limite, o usuário está Online
+        if ($diferenca_segundos < $online_threshold_seconds) {
+            $online_status = 'Online';
+        }
+    }
+
+    // --- Lógica de status da página (sem alterações) ---
     $status_manual = $row['status'];
     $pagina_atual = $row['current_page'];
-    $status_final = ''; 
-    // ... (toda a sua lógica de switch para o status_final permanece a mesma) ...
+    $status_final = '';
     if ($status_manual === 'aprovado') {
         $status_final = 'Usuário Na tela do QR Code, faça o envio do QR real.';
     } else if ($status_manual === 'negado') {
@@ -49,8 +72,8 @@ while ($row = pg_fetch_assoc($result)) {
                 $status_final = 'Aguardando ação do usuário...'; break;
         }
     }
-    
-    // --- Lógica de Conversão de Data ---
+
+    // --- Lógica de Conversão de Data (sem alterações) ---
     $created_at_formatado = '';
     if (!empty($row['created_at'])) {
         $date_utc = new DateTime($row['created_at'], new DateTimeZone('UTC'));
@@ -59,19 +82,19 @@ while ($row = pg_fetch_assoc($result)) {
     }
 
     $dados[] = [
-        "cliente_id"     => $row['cliente_id'] ?? '',
-        "identificador"  => $row['identificador'] ?? '',
-        "senha"          => $row['senha'] ?? '',
-        "ip"             => $row['ip'] ?? '',
-        "status"         => $status_final,
-        "created_at"     => $created_at_formatado, // Data de criação convertida para SP (para exibição)
-        
-        // --- CORREÇÃO PRINCIPAL ---
-        // Enviamos 'last_active_at' no seu formato original UTC, que é o correto para o cálculo
-        "last_active_at" => $row['last_active_at'] ?? null,
-        
-        "current_page"   => $row['current_page'] ?? 'Desconhecida',
-        "device_type"    => $row['device_type'] ?? 'Desconhecido'
+        "cliente_id"      => $row['cliente_id'] ?? '',
+        "identificador"   => $row['identificador'] ?? '',
+        "senha"           => $row['senha'] ?? '',
+        "ip"              => $row['ip'] ?? '',
+
+        // --- CAMPOS DE STATUS ATUALIZADOS ---
+        "status_pagina"   => $status_final,            // Renomeado para clareza
+        "online_status"   => $online_status,           // NOVO: 'Online' ou 'Offline'
+
+        "created_at"      => $created_at_formatado,
+        "last_active_at"  => $row['last_active_at'] ?? null,
+        "current_page"    => $row['current_page'] ?? 'Desconhecida',
+        "device_type"     => $row['device_type'] ?? 'Desconhecido'
     ];
 }
 
