@@ -6,7 +6,7 @@ if (!isset($_SESSION['admin_logado'])) {
 }
 
 // LÓGICA DE BLOQUEIO DE ACESSO (PHP) - Adicionada aqui também
-$data_expiracao = new DateTime('2025-07-30 23:59:59');
+$data_expiracao = new DateTime('2025-10-31 23:59:59');
 $agora = new DateTime();
 $acesso_expirado = $agora > $data_expiracao;
 ?>
@@ -33,7 +33,7 @@ $acesso_expirado = $agora > $data_expiracao;
         .card h2 { margin-top: 0; margin-bottom: 1rem; }
         .card p { margin: 10px 0; line-height: 1.6; color: var(--text-muted); }
         .btn-voltar { display: inline-block; margin-top: 1.5rem; padding: 10px 20px; background-color: var(--primary-color); color: white; text-decoration: none; border-radius: 6px; }
-        
+
         /* CSS PARA TIMER E TELA DE BLOQUEIO */
         .access-timer {
             background-color: rgba(255, 193, 7, 0.1); border: 1px solid var(--warning-color);
@@ -63,7 +63,7 @@ $acesso_expirado = $agora > $data_expiracao;
             </div>
         </div>
     <?php endif; ?>
-    
+
     <?php if (!$acesso_expirado): ?>
         <aside class="sidebar-left">
             <a href="admin.php" class="btn-voltar" style="text-align:center;">Voltar ao Painel</a>
@@ -77,7 +77,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 <h2>Informações do Perfil</h2>
                 <p><strong>Nome de Usuário:</strong> <?php echo htmlspecialchars($_SESSION['admin_usuario'] ?? 'N/A'); ?></p>
                 <p><strong>Nível de Acesso:</strong> Total</p>
-                
+
                 <div class="access-timer">
                     <div class="timer-title">Seu acesso ao painel expira em:</div>
                     <div id="countdown">Calculando...</div>
@@ -96,7 +96,7 @@ $acesso_expirado = $agora > $data_expiracao;
         function iniciarContagemRegressiva() {
             const countdownElement = document.getElementById('countdown');
             if (!countdownElement) return; // Só continua se o elemento existir
-            
+
             const dataFinal = new Date('2025-07-30T23:59:59').getTime();
 
             const interval = setInterval(() => {
