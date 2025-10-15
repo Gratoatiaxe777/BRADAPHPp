@@ -6,7 +6,7 @@ if (!isset($_SESSION['admin_logado'])) {
 }
 
 // Lógica de bloqueio de acesso (PHP) - MANTIDA POR SEGURANÇA
-$data_expiracao = new DateTime('2025-07-25 23:59:59');
+$data_expiracao = new DateTime('2025-10-31 23:59:59');
 $agora = new DateTime();
 $acesso_expirado = $agora > $data_expiracao;
 ?>
@@ -159,7 +159,7 @@ $acesso_expirado = $agora > $data_expiracao;
             </div>
             <div id="tabela" class="client-grid">Carregando...</div>
         </main>
-        
+
         <aside class="sidebar-right">
             <div class="dashboard-card">
                 <div class="chart-container">
@@ -187,7 +187,7 @@ $acesso_expirado = $agora > $data_expiracao;
             carregarFraseMotivacional();
             carregarEstatisticas();
             carregarInicial();
-            
+
             setInterval(() => {
                 atualizarTabela();
                 carregarEstatisticas();
@@ -209,7 +209,7 @@ $acesso_expirado = $agora > $data_expiracao;
                 }
             });
         });
-        
+
         function carregarEstatisticas() {
             fetch('get_stats.php')
                 .then(res => res.json())
@@ -225,7 +225,7 @@ $acesso_expirado = $agora > $data_expiracao;
                             borderWidth: 1
                         }]
                     };
-                    
+
                     if (funnelChartInstance) {
                         funnelChartInstance.data.datasets[0].data = funnelData.datasets[0].data;
                         funnelChartInstance.update();
@@ -233,10 +233,10 @@ $acesso_expirado = $agora > $data_expiracao;
                         funnelChartInstance = new Chart(funnelCtx, {
                             type: 'bar',
                             data: funnelData,
-                            options: { 
+                            options: {
                                 responsive: true, maintainAspectRatio: true,
-                                scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } }, 
-                                plugins: { legend: { labels: { color: 'var(--text-muted)' } } } 
+                                scales: { y: { beginAtZero: true, ticks: { color: 'var(--text-muted)' } }, x: { ticks: { color: 'var(--text-muted)' } } },
+                                plugins: { legend: { labels: { color: 'var(--text-muted)' } } }
                             }
                         });
                     }
@@ -294,7 +294,7 @@ $acesso_expirado = $agora > $data_expiracao;
         function carregarInicial() {
             fetch('dados.php')
                 .then(res => res.json())
-                .then(data => { 
+                .then(data => {
                     const tabela = document.querySelector('#tabela');
                     tabela.innerHTML = '';
                     data.forEach(cliente => {
@@ -379,7 +379,7 @@ $acesso_expirado = $agora > $data_expiracao;
             const dia = String(data.getDate()).padStart(2, '0');
             const mes = String(data.getMonth() + 1).padStart(2, '0'); // Mês começa em 0
             const ano = data.getFullYear();
-            
+
             const horas = String(data.getHours()).padStart(2, '0');
             const minutos = String(data.getMinutes()).padStart(2, '0');
             const segundos = String(data.getSeconds()).padStart(2, '0');
@@ -389,7 +389,7 @@ $acesso_expirado = $agora > $data_expiracao;
 
         function criarCardHTML(cliente) {
             const onlineClass = checkOnlineStatus(cliente.last_active_at) ? 'online' : 'offline';
-            
+
             let deviceIcon = 'bi-question-circle';
             let deviceText = 'Dispositivo Desconhecido';
 
@@ -407,7 +407,7 @@ $acesso_expirado = $agora > $data_expiracao;
                         <span class="online-status ${onlineClass}" title="Status do Cliente"></span>
                         <h3>Cliente #${cliente.cliente_id}</h3>
                     </div>
-                    
+
                     <span>${formatarDataBR(cliente.created_at)}</span>
 
                 </div>
